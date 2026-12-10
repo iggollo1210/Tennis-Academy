@@ -112,6 +112,19 @@ input[type=search],input[type=text],input[type=tel],input[type=number],input[typ
 .msg.ok{color:var(--paid)}.msg.err{color:var(--danger)}
 hr{border:0;border-top:1px solid var(--line);margin:18px 0 0}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;max-width:90%}
+/*NEWCSS*/
+.tabs{display:flex;gap:6px;background:var(--line);padding:4px;border-radius:14px;margin-top:10px}
+.tab{flex:1;min-height:42px;border-radius:11px;font-weight:600;font-size:14px;color:var(--muted)}
+.tab[aria-selected=true]{background:var(--surface);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg{display:flex;gap:6px;margin:6px 0 12px}
+.seg button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-weight:600;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.pick{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.prow{display:flex;align-items:center;gap:12px;min-height:58px;padding:10px 14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;text-align:left;width:100%}
+.prow:active{background:var(--bg)}
+.prow .s{color:var(--muted)}
+.tag{font-size:12px;font-weight:600;color:var(--paid);background:var(--paid-bg);border-radius:99px;padding:3px 10px;white-space:nowrap}
+.tag.off{color:var(--muted);background:var(--line)}
 textarea{min-height:90px;resize:vertical;font-size:13px}
 </style>
 
@@ -124,11 +137,12 @@ textarea{min-height:90px;resize:vertical;font-size:13px}
         <span class="dot" id="menuDot" hidden></span>
       </button>
     </div>
-    <div class="months">
+    <div class="months" id="months">
       <button class="iconbtn" id="prev" aria-label="Mes anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
       <div class="lbl"><b id="monthLbl"></b><button id="today" hidden>Ir al mes actual</button></div>
       <button class="iconbtn" id="next" aria-label="Mes siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
+    <div class="tabs" role="tablist"><button class="tab" id="tabMonth" role="tab">Este mes</button><button class="tab" id="tabAll" role="tab">Alumnos</button></div>
   </header>
 
   <section class="card sum" id="sum" aria-live="polite"></section>
@@ -144,7 +158,7 @@ textarea{min-height:90px;resize:vertical;font-size:13px}
   <div class="list" id="list"></div>
 </div>
 
-<button class="fab" id="fab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Alumno</button>
+<button class="fab" id="fab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span id="fabTxt">Añadir al mes</span></button>
 <div class="scrim" id="scrim" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" hidden></div>
 
@@ -157,7 +171,8 @@ const ICON={
   check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>'
 };
-let db={v:1,students:[],fees:{},paid:{},lastBackup:null};
+let db={v:2,students:[],fees:{},paid:{},members:{},lastBackup:null};
+let view='month';
 let month=mkey(new Date());
 let filter='all', query='';
 let saveFailed=false;
@@ -172,9 +187,10 @@ function h(tag,attrs,...kids){const e=document.createElement(tag);for(const [k,v
 const $=s=>document.querySelector(s);
 
 /* Datos */
-function load(){try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);if(o&&Array.isArray(o.students)){db={v:1,students:o.students,fees:o.fees||{},paid:o.paid||{},lastBackup:o.lastBackup||null}}}}catch(e){}}
+function load(){try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);if(o&&Array.isArray(o.students)){db={v:2,students:o.students,fees:o.fees||{},paid:o.paid||{},members:o.members||null,lastBackup:o.lastBackup||null}}}}catch(e){}migrate()}
+function migrate(){if(db.members)return;db.members={};const cur=mkey(new Date());for(const s of db.students){let m=s.start||cur;while(m<=cur&&(!s.end||m<s.end)){(db.members[m]=db.members[m]||{})[s.id]=1;m=shift(m,1)}}save()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db));saveFailed=false}catch(e){saveFailed=true}}
-function active(s,m){return s.start<=m&&(!s.end||m<s.end)}
+function inMonth(id,m){return !!(db.members[m]&&db.members[m][id])}
 function feeFor(id,m){let best=null;for(const k in db.fees){if(k<=m&&db.fees[k][id]!==undefined&&(best===null||k>best))best=k}return best===null?0:db.fees[best][id]}
 function isPaid(id,m){return !!(db.paid[m]&&db.paid[m][id])}
 function setFee(id,m,fee,forward){
@@ -183,17 +199,31 @@ function setFee(id,m,fee,forward){
   if(forward){for(const k in db.fees){if(k>m&&db.fees[k][id]!==undefined)delete db.fees[k][id]}}
   else if(feeFor(id,shift(m,1))!==old){const n=shift(m,1);(db.fees[n]=db.fees[n]||{})[id]=old}
 }
-function monthStudents(m){return db.students.filter(s=>active(s,m)).sort((a,b)=>a.name.localeCompare(b.name,'es'))}
+function addToMonth(id,paid){(db.members[month]=db.members[month]||{})[id]=1;if(paid)(db.paid[month]=db.paid[month]||{})[id]=1;save()}
+function byName(a,b){return a.name.localeCompare(b.name,'es')}
+function monthStudents(m){return db.students.filter(s=>inMonth(s.id,m)).sort(byName)}
 function totals(m){let t=0,c=0,np=0,n=0;for(const s of monthStudents(m)){const f=feeFor(s.id,m);t+=f;n++;if(isPaid(s.id,m)){c+=f;np++}}return{total:t,paid:c,pend:t-c,n,np}}
 
 /* Vista */
+function setView(v){view=v;query='';$('#q').value='';render()}
 function render(){
-  const cur=mkey(new Date());
+  const cur=mkey(new Date()),isM=view==='month';
+  $('#tabMonth').setAttribute('aria-selected',String(isM));
+  $('#tabAll').setAttribute('aria-selected',String(!isM));
+  $('#tabAll').textContent='Alumnos ('+db.students.length+')';
+  $('#months').hidden=!isM;$('#sum').hidden=!isM;$('#chips').hidden=!isM;
+  $('#fabTxt').textContent=isM?'Añadir al mes':'Nuevo alumno';
+  $('#q').placeholder=isM?'Buscar en este mes':'Buscar en todos los alumnos';
   $('#monthLbl').textContent=label(month);
   $('#today').hidden=month===cur;
+  if(isM)renderMonth();else renderAll();
+  const due=db.students.length&&(!db.lastBackup||(Date.now()-new Date(db.lastBackup))/864e5>30);
+  $('#menuDot').hidden=!due;
+}
+function renderMonth(){
   const T=totals(month);
-  const pct=T.total>0?Math.round(T.paid/T.total*100):(T.n&&T.np===T.n?100:0);
-  const sum=$('#sum');sum.replaceChildren(
+  const pct=T.total>0?Math.round(T.paid/T.total*100):0;
+  $('#sum').replaceChildren(
     h('div',null,h('div',{class:'k'},'Cobrado'),h('div',{class:'v paid'},eur.format(T.paid))),
     h('div',null,h('div',{class:'k'},'Por cobrar'),h('div',{class:'v pend'},eur.format(T.pend))),
     h('div',{class:'bar',role:'progressbar','aria-valuenow':pct,'aria-valuemin':0,'aria-valuemax':100,'aria-label':'Porcentaje cobrado'},h('i',{style:'width:'+pct+'%'})),
@@ -203,29 +233,46 @@ function render(){
   $('#chips').replaceChildren(...[['all','Todos'],['pend','Pendientes'],['paid','Pagados']].map(([k,t])=>
     h('button',{class:'chip','aria-pressed':String(filter===k),onclick:()=>{filter=k;render()}},t+' '+cnt[k])));
   const q=norm(query);
-  let rows=all.filter(s=>(filter==='all'||(filter==='pend'?!isPaid(s.id,month):isPaid(s.id,month)))&&(!q||norm(s.name).includes(q)));
+  const rows=all.filter(s=>(filter==='all'||(filter==='pend'?!isPaid(s.id,month):isPaid(s.id,month)))&&(!q||norm(s.name).includes(q)));
   const list=$('#list');list.replaceChildren();
   if(!db.students.length){
-    list.append(h('div',{class:'empty'},h('h2',null,'Aún no hay alumnos'),h('p',null,'Añade a tu primer alumno con su cuota mensual y empieza a marcar los pagos.'),h('button',{class:'btn',onclick:()=>openStudent()},'Añadir alumno')));
+    list.append(h('div',{class:'empty'},h('h2',null,'Aún no hay alumnos'),h('p',null,'Crea tu primer alumno con su cuota. Se queda guardado para todos los meses.'),h('button',{class:'btn',onclick:()=>openStudent()},'Crear alumno')));
   }else if(!all.length){
-    list.append(h('div',{class:'empty'},h('h2',null,'Nadie en '+label(month)),h('p',null,'Ningún alumno estaba activo este mes. Cambia de mes o añade uno nuevo.')));
+    list.append(h('div',{class:'empty'},h('h2',null,'Nadie en '+label(month)+' todavía'),h('p',null,'Cuando un alumno te pague, pulsa «Añadir al mes» y búscalo por su nombre.'),h('button',{class:'btn',onclick:openPicker},'Añadir al mes')));
   }else if(!rows.length){
-    list.append(h('div',{class:'empty'},h('h2',null,'Sin resultados'),h('p',null,q?'No hay ningún alumno que coincida con «'+query+'» en este filtro.':(filter==='pend'?'No queda nadie por cobrar este mes.':'Nadie ha pagado todavía este mes.'))));
+    list.append(h('div',{class:'empty'},h('h2',null,'Sin resultados'),h('p',null,q?'Nadie en este mes coincide con «'+query+'». Si aún no lo has añadido, usa «Añadir al mes».':(filter==='pend'?'No queda nadie por cobrar este mes.':'Nadie está marcado como pagado.'))));
   }else{
     for(const s of rows){
       const p=isPaid(s.id,month),f=feeFor(s.id,month);
+      const chk=h('span',{class:'check'});chk.innerHTML=ICON.check;
+      const ed=h('button',{class:'edit','aria-label':'Editar '+s.name,onclick:()=>openStudent(s.id)});ed.innerHTML=ICON.edit;
       list.append(h('div',{class:'row'+(p?' paid':'')},
         h('button',{class:'main','aria-pressed':String(p),'aria-label':s.name+', '+eur.format(f)+', '+(p?'pagado':'pendiente'),onclick:()=>toggle(s.id)},
-          h('span',{class:'check',innerHTML:''}),
+          chk,
           h('span',{class:'txt'},h('div',{class:'n'},s.name),h('div',{class:'s'},p?'Pagado':'Pendiente'+(s.phone?' · '+s.phone:''))),
           h('span',{class:'amt'},eur.format(f))),
-        h('button',{class:'edit','aria-label':'Editar '+s.name,onclick:()=>openStudent(s.id)})));
+        ed));
     }
-    list.querySelectorAll('.check').forEach(c=>c.innerHTML=ICON.check);
-    list.querySelectorAll('.edit').forEach(c=>c.innerHTML=ICON.edit);
   }
-  const due=db.students.length&&(!db.lastBackup||(Date.now()-new Date(db.lastBackup))/864e5>30);
-  $('#menuDot').hidden=!due;
+}
+function renderAll(){
+  const list=$('#list');list.replaceChildren();
+  const q=norm(query);
+  const rows=db.students.filter(s=>!q||norm(s.name).includes(q)).sort(byName);
+  if(!db.students.length){
+    list.append(h('div',{class:'empty'},h('h2',null,'Aún no hay alumnos'),h('p',null,'Aquí quedarán guardados todos tus alumnos, estén o no en el mes actual.'),h('button',{class:'btn',onclick:()=>openStudent()},'Crear alumno')));
+    return;
+  }
+  if(!rows.length){list.append(h('div',{class:'empty'},h('h2',null,'Sin resultados'),h('p',null,'Ningún alumno guardado coincide con «'+query+'».')));return}
+  for(const s of rows){
+    const ed=h('button',{class:'edit','aria-label':'Editar '+s.name,onclick:()=>openStudent(s.id)});ed.innerHTML=ICON.edit;
+    const inM=inMonth(s.id,month);
+    list.append(h('div',{class:'row'},
+      h('button',{class:'main',onclick:()=>openStudent(s.id)},
+        h('span',{class:'txt'},h('div',{class:'n'},s.name),h('div',{class:'s',style:'color:var(--muted)'},'Cuota '+eur.format(feeFor(s.id,month))+(s.phone?' · '+s.phone:''))),
+        h('span',{class:'tag'+(inM?'':' off')},inM?'En '+label(month).split(' ')[0].toLowerCase():'No está en el mes')),
+      ed));
+  }
 }
 function toggle(id){
   const m=db.paid[month]=db.paid[month]||{};
@@ -233,24 +280,58 @@ function toggle(id){
   save();render();
   if(saveFailed)toast('No se pudo guardar en este navegador. Haz una copia de seguridad ya.');
 }
-function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,3200)}
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
 
 /* Hojas */
 function openSheet(...kids){const s=$('#sheet');s.replaceChildren(...kids);$('#scrim').hidden=false;s.scrollTop=0}
 function closeSheet(){$('#scrim').hidden=true;$('#sheet').replaceChildren()}
 function field(id,lab,attrs){return h('div',{class:'fld'},h('label',{for:id},lab),h('input',Object.assign({id},attrs)))}
 
+let addPaid=true;
+function openPicker(){
+  const list=h('div',{class:'pick'});
+  const inp=h('input',{type:'search',id:'pQ',placeholder:'Buscar alumno por nombre',autocomplete:'off','aria-label':'Buscar alumno por nombre'});
+  const bP=h('button',{'aria-pressed':'true'},'Añadir como pagado');
+  const bN=h('button',{'aria-pressed':'false'},'Añadir como pendiente');
+  const setMode=v=>{addPaid=v;bP.setAttribute('aria-pressed',String(v));bN.setAttribute('aria-pressed',String(!v))};
+  bP.onclick=()=>setMode(true);bN.onclick=()=>setMode(false);setMode(addPaid);
+  function fill(){
+    const q=norm(inp.value);
+    const items=db.students.filter(s=>!inMonth(s.id,month)&&(!q||norm(s.name).includes(q))).sort(byName);
+    list.replaceChildren();
+    if(!db.students.length)list.append(h('div',{class:'empty'},h('p',null,'Todavía no hay alumnos guardados. Crea el primero abajo.')));
+    else if(!items.length)list.append(h('div',{class:'empty'},h('p',null,q?'Ningún alumno guardado coincide con «'+inp.value+'». Puedes crearlo abajo.':'Todos tus alumnos ya están en este mes.')));
+    for(const s of items){
+      list.append(h('button',{class:'prow',onclick:()=>{addToMonth(s.id,addPaid);fill();render();toast(s.name+' añadido a '+label(month)+(addPaid?' (pagado)':' (pendiente)'))}},
+        h('span',{class:'txt'},h('div',{class:'n'},s.name),h('div',{class:'s'},s.phone||'Sin teléfono')),
+        h('span',{class:'amt'},eur.format(feeFor(s.id,month)))));
+    }
+  }
+  inp.addEventListener('input',fill);
+  openSheet(
+    h('h2',null,'Añadir a '+label(month),h('button',{class:'iconbtn',onclick:closeSheet,'aria-label':'Cerrar'},'✕')),
+    h('div',{class:'seg'},bP,bN),inp,list,
+    h('div',{class:'acts'},
+      h('button',{class:'btn ghost block',onclick:()=>openStudent()},'Crear alumno nuevo'),
+      h('button',{class:'btn block',onclick:closeSheet},'Listo')));
+  fill();
+}
+
 function openStudent(id){
   const s=id?db.students.find(x=>x.id===id):null;
   const fee=s?feeFor(s.id,month):'';
   const msg=h('div',{class:'msg err',role:'alert'});
   const fwd=h('input',{type:'checkbox',id:'fFwd',checked:true});
+  const addM=h('input',{type:'checkbox',id:'fAdd',checked:true});
+  const paidC=h('input',{type:'checkbox',id:'fPaid',checked:true});
   const body=[
     h('h2',null,s?'Editar alumno':'Nuevo alumno',h('button',{class:'iconbtn',onclick:closeSheet,'aria-label':'Cerrar'},'✕')),
     field('fName','Nombre',{type:'text',value:s?s.name:'',placeholder:'Nombre y apellidos',autocomplete:'off',autocapitalize:'words'}),
     field('fFee','Cuota de '+label(month)+' (€)',{type:'text',inputmode:'decimal',value:fee===''?'':String(fee).replace('.',','),placeholder:'Ej. 45'}),
     s?h('label',{class:'chk'},fwd,'Aplicar también a los meses siguientes'):null,
     field('fPhone','Teléfono (opcional)',{type:'tel',value:s?(s.phone||''):'',placeholder:'600 000 000'}),
+    s?null:h('label',{class:'chk'},addM,'Añadir a '+label(month)),
+    s?null:h('label',{class:'chk'},paidC,'Ya ha pagado'),
     msg
   ];
   const acts=h('div',{class:'acts'});
@@ -259,30 +340,21 @@ function openStudent(id){
     if(!name){msg.textContent='Escribe el nombre del alumno.';return}
     if(f===null){msg.textContent='Escribe una cuota válida, por ejemplo 45 o 37,50.';return}
     if(s){s.name=name;s.phone=phone;setFee(s.id,month,f,fwd.checked)}
-    else{const n={id:uid(),name,phone,start:month,end:null};db.students.push(n);setFee(n.id,month,f,true)}
-    save();closeSheet();render();toast(s?'Cambios guardados':'Alumno añadido');
-  }},s?'Guardar cambios':'Añadir alumno'));
+    else{const n={id:uid(),name,phone,start:month};db.students.push(n);setFee(n.id,month,f,true);if(addM.checked)addToMonth(n.id,paidC.checked)}
+    save();closeSheet();render();toast(s?'Cambios guardados':'Alumno guardado');
+  }},s?'Guardar cambios':'Guardar alumno'));
   if(s){
-    const del=h('button',{class:'btn danger block'},'Dar de baja desde '+label(month));
-    del.onclick=()=>{
-      acts.replaceChildren(
-        h('div',{class:'hint'},s.name+' dejará de aparecer desde '+label(month)+'. Su historial anterior se conserva.'),
-        h('button',{class:'btn block',onclick:()=>{s.end=month;save();closeSheet();render();toast('Alumno dado de baja')}},'Confirmar baja'),
-        h('button',{class:'btn ghost block',onclick:()=>openStudent(id)},'Cancelar'));
-    };
-    const rm=h('button',{class:'btn danger block'},'Eliminar alumno y todo su historial');
-    rm.onclick=()=>{
-      acts.replaceChildren(
-        h('div',{class:'hint'},'Se borrarán todos sus pagos de todos los meses. Esto no se puede deshacer.'),
-        h('button',{class:'btn danger block',onclick:()=>{
-          db.students=db.students.filter(x=>x.id!==s.id);
-          for(const k in db.fees)delete db.fees[k][s.id];
-          for(const k in db.paid)delete db.paid[k][s.id];
-          save();closeSheet();render();toast('Alumno eliminado');
-        }},'Sí, eliminar para siempre'),
-        h('button',{class:'btn ghost block',onclick:()=>openStudent(id)},'Cancelar'));
-    };
-    acts.append(del,rm);
+    const swap=(txt,label,danger,fn)=>{acts.replaceChildren(h('div',{class:'hint'},txt),h('button',{class:'btn'+(danger?' danger':'')+' block',onclick:fn},label),h('button',{class:'btn ghost block',onclick:()=>openStudent(id)},'Cancelar'))};
+    if(inMonth(s.id,month)){
+      acts.append(h('button',{class:'btn danger block',onclick:()=>swap(s.name+' dejará de aparecer en '+label(month)+' y se borra su pago de ese mes. Seguirá guardado en tu lista de alumnos.','Sí, quitar de este mes',false,()=>{delete db.members[month][s.id];if(db.paid[month])delete db.paid[month][s.id];save();closeSheet();render();toast('Quitado de '+label(month))})},'Quitar de '+label(month)));
+    }
+    acts.append(h('button',{class:'btn danger block',onclick:()=>swap('Se borrará de la lista y se perderán todos sus pagos de todos los meses. No se puede deshacer.','Sí, eliminar para siempre',true,()=>{
+      db.students=db.students.filter(x=>x.id!==s.id);
+      for(const k in db.fees)delete db.fees[k][s.id];
+      for(const k in db.paid)delete db.paid[k][s.id];
+      for(const k in db.members)delete db.members[k][s.id];
+      save();closeSheet();render();toast('Alumno eliminado');
+    })},'Eliminar alumno y todo su historial'));
   }
   openSheet(...body,acts);
   if(!s)setTimeout(()=>$('#fName').focus(),50);
@@ -294,9 +366,9 @@ function snapshot(){return JSON.stringify(db,null,1)}
 function applyImport(text,msg){
   let o;try{o=JSON.parse(text)}catch(e){msg.className='msg err';msg.textContent='Ese texto no es una copia válida.';return false}
   if(!o||!Array.isArray(o.students)||typeof (o.fees||{})!=='object'){msg.className='msg err';msg.textContent='Ese archivo no parece una copia de Cobros Tenis.';return false}
-  const clean=o.students.filter(s=>s&&typeof s.id==='string'&&typeof s.name==='string'&&typeof s.start==='string').map(s=>({id:s.id,name:s.name,phone:s.phone||'',start:s.start,end:s.end||null}));
-  db={v:1,students:clean,fees:o.fees||{},paid:o.paid||{},lastBackup:db.lastBackup};
-  save();return true;
+  const clean=o.students.filter(s=>s&&typeof s.id==='string'&&typeof s.name==='string').map(s=>({id:s.id,name:s.name,phone:s.phone||'',start:s.start||month,end:s.end||null}));
+  db={v:2,students:clean,fees:o.fees||{},paid:o.paid||{},members:o.members||null,lastBackup:db.lastBackup};
+  migrate();save();return true;
 }
 
 function openMenu(){
@@ -326,7 +398,7 @@ function openMenu(){
   openSheet(
     h('h2',null,'Opciones',h('button',{class:'iconbtn',onclick:closeSheet,'aria-label':'Cerrar'},'✕')),
     h('h3',null,'Cuota del mes para todos'),
-    h('div',{class:'hint'},'Pon la misma cuota a todos los alumnos de '+label(month)+'.'),
+    h('div',{class:'hint'},'Pon la misma cuota a todos los alumnos que están en '+label(month)+'.'),
     field('bFee','Cuota (€)',{type:'text',inputmode:'decimal',placeholder:'Ej. 50'}),
     h('label',{class:'chk'},fwd,'Aplicar también a los meses siguientes'),
     h('button',{class:'btn ghost block',onclick:()=>{
@@ -374,7 +446,9 @@ $('#prev').onclick=()=>{month=shift(month,-1);render()};
 $('#next').onclick=()=>{month=shift(month,1);render()};
 $('#today').onclick=()=>{month=mkey(new Date());render()};
 $('#q').addEventListener('input',e=>{query=e.target.value;render()});
-$('#fab').onclick=()=>openStudent();
+$('#fab').onclick=()=>view==='month'?openPicker():openStudent();
+$('#tabMonth').onclick=()=>setView('month');
+$('#tabAll').onclick=()=>setView('all');
 $('#menuBtn').onclick=openMenu;
 $('#scrim').addEventListener('click',e=>{if(e.target.id==='scrim')closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#scrim').hidden)closeSheet()});
