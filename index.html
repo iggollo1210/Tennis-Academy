@@ -465,7 +465,8 @@ function openMenu(){
       h('button',{class:'btn ghost block',onclick:()=>{paste.hidden=!paste.hidden;pasteGo.hidden=paste.hidden;if(!paste.hidden)paste.focus()}},'Pegar texto de copia'),
       paste,pasteGo,file,
       h('div',{id:'restoreBox',class:'acts'}),
-      rmsg)
+      rmsg),
+    h('hr'),h('div',{class:'hint',style:'text-align:center'},'IG Tennis · versión 5')
   );
 }
 
@@ -481,7 +482,7 @@ $('#menuBtn').onclick=openMenu;
 $('#scrim').addEventListener('click',e=>{if(e.target.id==='scrim')closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#scrim').hidden)closeSheet()});
 
-load();render();if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+load();render();if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__rl){window.__rl=1;location.reload()}})}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 })();
 </script>
