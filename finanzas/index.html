@@ -89,7 +89,7 @@ th,td{padding:7px 7px;text-align:right;border-top:1px solid var(--line);white-sp
 thead th{color:var(--muted);font-weight:600}
 tbody th,tfoot th{text-align:left;position:sticky;left:0;background:var(--surface);font-weight:600;max-width:120px;overflow:hidden;text-overflow:ellipsis}
 td.pend{color:var(--exp);font-weight:600}td.tot{font-weight:700}tfoot td,tfoot th{font-weight:700}
-.h1r{display:flex}.mv{display:flex;flex-direction:column;flex:none}.mv button{width:34px;height:24px;font-size:11px;color:var(--muted);border-radius:6px}.mv button:disabled{opacity:.25}.mv button:not(:disabled):active{background:var(--line)}h1>span{display:flex}thead th:first-child{text-align:left;position:sticky;left:0;background:var(--surface)}
+.h1r{display:flex}.swrap{position:relative;overflow:hidden;border-top:1px solid var(--line)}.swrap:first-of-type{border-top:0}.swrap .row{background:var(--surface);position:relative;transition:transform .2s;touch-action:pan-y;border-top:0;user-select:none;-webkit-user-select:none}.swdel{position:absolute;right:0;top:0;bottom:0;width:88px;background:#C62828;color:#fff;font-weight:700}.mv{display:flex;flex-direction:column;flex:none}.mv button{width:34px;height:24px;font-size:11px;color:var(--muted);border-radius:6px}.mv button:disabled{opacity:.25}.mv button:not(:disabled):active{background:var(--line)}h1>span{display:flex}thead th:first-child{text-align:left;position:sticky;left:0;background:var(--surface)}
 </style></head><body>
 <div class="wrap" id="main"></div>
 <button class="fab" id="fab" aria-label="Anotar imprevisto">+</button>
@@ -250,18 +250,19 @@ function vYear(m){
 function vMore(m){
   m.append(h('h1',null,'Más'));
   const item=(i,t,s,f)=>h('button',{class:'row',onclick:f},h('span',{class:'ico'},i),h('span',{class:'t',style:'text-align:left'},h('div',{class:'n'},t),h('div',{class:'s'},s)),h('span',null,'›'));
-  const bc=h('div',{class:'card'},h('h2',null,'Gastos fijos',h('small',null,db.bills.length+' en total')));
-  db.bills.forEach((b,k)=>{const a=billAmt(b,curYm());bc.append(h('div',{class:'row'},
-    h('div',{class:'mv'},h('button',{'aria-label':'Subir '+b.name,disabled:k===0,onclick:()=>moveBill(b.id,-1)},'▲'),h('button',{'aria-label':'Bajar '+b.name,disabled:k===db.bills.length-1,onclick:()=>moveBill(b.id,1)},'▼')),
-    h('button',{class:'t',style:'display:flex;align-items:center;gap:10px;text-align:left;flex:1;min-width:0',onclick:()=>openBillForm(b.id)},h('span',{class:'ico'},b.icon),h('span',{style:'min-width:0;flex:1'},h('div',{class:'n'},b.name),h('div',{class:'s'},EVERY[b.every]+(b.variable?' · variable':''))),h('span',{class:'v'},a!=null?money(a):'—')),
-    h('button',{class:'iconbtn','aria-label':'Borrar '+b.name,onclick:()=>delBill(b.id)},'🗑️')))});
+  const bc=h('div',{class:'card'},h('h2',null,'Gastos fijos',h('small',null,db.bills.length+' en total · desliza ← para borrar')));
+  db.bills.forEach((b,k)=>{const a=billAmt(b,curYm());
+    const row=h('div',{class:'row'},
+      h('div',{class:'mv'},h('button',{'aria-label':'Subir '+b.name,disabled:k===0,onclick:()=>moveBill(b.id,-1)},'▲'),h('button',{'aria-label':'Bajar '+b.name,disabled:k===db.bills.length-1,onclick:()=>moveBill(b.id,1)},'▼')),
+      h('button',{class:'t',style:'display:flex;align-items:center;gap:10px;text-align:left;flex:1;min-width:0',onclick:()=>{if(row._open){row._close();return}openBillForm(b.id)}},h('span',{class:'ico'},b.icon),h('span',{style:'min-width:0;flex:1'},h('div',{class:'n'},b.name),h('div',{class:'s'},EVERY[b.every]+(b.variable?' · variable':''))),h('span',{class:'v'},a!=null?money(a):'—')));
+    bc.append(h('div',{class:'swrap'},h('button',{class:'swdel','aria-label':'Borrar '+b.name,onclick:()=>delBill(b.id)},'Borrar'),swipeable(row)))});
   bc.append(h('button',{class:'btn block',onclick:()=>openBillForm()},'+ Añadir gasto fijo'));
   const have=db.bills.map(b=>b.name.toLowerCase());const sug=SUG.filter(x=>!have.includes(x.name.toLowerCase()));
   if(sug.length)bc.append(h('div',{class:'hint',style:'margin:12px 0 6px'},'Añadir rápido:'),h('div',{class:'chips'},sug.map(x=>h('button',{class:'chip',onclick:()=>openBillForm(null,x)},x.icon+' '+x.name))));
   m.append(bc);
   m.append(h('div',{class:'card',style:'padding:4px 14px'},item('🔒','Bloqueo con PIN',db.pin?'Activado':'Desactivado',openPin)));
   m.append(h('div',{class:'card',style:'padding:4px 14px'},item('💾','Copia de seguridad',db.lastBackup?'Última: '+new Date(db.lastBackup).toLocaleDateString('es-ES'):'Aún no has hecho ninguna',openBackup),item('📄','Exportar a CSV','Para abrir en Excel',exportCsv)));
-  m.append(h('div',{class:'hint',style:'text-align:center;margin-top:14px'},'Gastos de casa · versión 4 · los datos se guardan solo en este dispositivo'));
+  m.append(h('div',{class:'hint',style:'text-align:center;margin-top:14px'},'Gastos de casa · versión 5 · los datos se guardan solo en este dispositivo'));
 }
 function openBillList(){
   openSheet(h('h3',null,'Gastos fijos',xbtn()),db.bills.map(b=>{const a=billAmt(b,curYm());return h('button',{class:'row',onclick:()=>openBillForm(b.id)},h('span',{class:'ico'},b.icon),h('span',{class:'t',style:'text-align:left'},h('div',{class:'n'},b.name),h('div',{class:'s'},EVERY[b.every]+(b.variable?' · importe variable':'')+' · día '+b.day)),h('span',{class:'v'},a!=null?money(a):'—'))}),h('button',{class:'btn block',onclick:()=>openBillForm()},'+ Nuevo gasto fijo'));
@@ -294,6 +295,16 @@ function openBillForm(id,pre){
     b?h('button',{class:'btn ghost block',onclick:()=>{b.end=ymPrev(ym);done('Dejará de contarse desde este mes')}},'Dejar de contarlo desde este mes'):null,
     b?h('button',{class:'btn danger block',onclick:()=>ask('Se borrará "'+b.name+'" y su historial de pagos. No se puede deshacer.',()=>{db.bills=db.bills.filter(v=>v.id!==b.id);for(const k of Object.keys(db.months))delete db.months[k][b.id];done('Gasto fijo borrado')})},'Borrar del todo'):null);
 }
+function swipeable(row){
+  const W=88;let x0=0,y0=0,dx=0,drag=false,horiz=null,base=0;row._open=false;
+  row._close=()=>{row._open=false;row.style.transform='';};
+  const setX=v=>{row.style.transform='translateX('+v+'px)'};
+  row.addEventListener('pointerdown',e=>{if(e.target.closest('.mv'))return;x0=e.clientX;y0=e.clientY;dx=0;drag=true;horiz=null;base=row._open?-W:0;row.style.transition='none'});
+  row.addEventListener('pointermove',e=>{if(!drag)return;dx=e.clientX-x0;const dy=e.clientY-y0;if(horiz===null&&(Math.abs(dx)>8||Math.abs(dy)>8))horiz=Math.abs(dx)>Math.abs(dy);if(horiz)setX(Math.max(-W,Math.min(0,base+dx)))});
+  const end=()=>{if(!drag)return;drag=false;row.style.transition='';if(horiz){const fin=base+dx;if(fin<-W/2){row._open=true;setX(-W)}else{row._open=false;setX(0);row.style.transform=''}row._swiped=true;setTimeout(()=>row._swiped=false,50)}};
+  row.addEventListener('pointerup',end);row.addEventListener('pointercancel',end);row.addEventListener('pointerleave',e=>{if(drag&&e.pointerType==='mouse')end()});
+  row.addEventListener('click',e=>{if(row._swiped){e.stopPropagation();e.preventDefault()}},true);
+  return row}
 function moveBill(id,d){const i=db.bills.findIndex(b=>b.id===id),j=i+d;if(i<0||j<0||j>=db.bills.length)return;[db.bills[i],db.bills[j]]=[db.bills[j],db.bills[i]];save();render()}
 function delBill(id){const b=db.bills.find(v=>v.id===id);if(!b)return;ask('Se borrará "'+b.name+'" de todos los meses, con su historial de pagos. No se puede deshacer.',()=>{db.bills=db.bills.filter(v=>v.id!==id);for(const k of Object.keys(db.months))delete db.months[k][id];done('Gasto fijo borrado')})}
 function ymPrev(ym){const i=mIdx(ym)-1;return ymOf(Math.floor(i/12),i%12)}
