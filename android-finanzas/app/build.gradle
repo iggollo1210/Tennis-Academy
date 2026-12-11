@@ -1,0 +1,54 @@
+plugins { id 'com.android.application' }
+
+def host = project.property('twaHost')
+def path = project.property('twaPath')
+def startUrl = "https://${host}${path}"
+
+android {
+    namespace 'es.gastoscasa.twa'
+    compileSdk 35
+    defaultConfig {
+        applicationId project.property('appId')
+        minSdk 21
+        targetSdk 35
+        versionCode 1
+        versionName "1.0"
+        manifestPlaceholders = [hostName: host, startUrl: startUrl]
+        resValue "string", "assetStatements",
+            "[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://${host}\"}}]"
+    }
+    signingConfigs {
+        // Clave de DEPURACIÓN propia del proyecto (firma/depuracion.keystore).
+        // NO se sube a GitHub (.gitignore). Contraseña estándar de depuración: "android".
+        debug {
+            storeFile file('../firma/depuracion.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+        // Firma de verdad: se configura con variables de entorno, nunca en el código.
+        release {
+            if (System.getenv('GASTOS_KEYSTORE')) {
+                storeFile file(System.getenv('GASTOS_KEYSTORE'))
+                storePassword System.getenv('GASTOS_KEYSTORE_PASS')
+                keyAlias System.getenv('GASTOS_KEY_ALIAS') ?: 'gastos'
+                keyPassword System.getenv('GASTOS_KEY_PASS') ?: System.getenv('GASTOS_KEYSTORE_PASS')
+            }
+        }
+    }
+    buildTypes {
+        debug { signingConfig signingConfigs.debug }
+        release {
+            minifyEnabled false
+            signingConfig System.getenv('GASTOS_KEYSTORE') ? signingConfigs.release : null
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+}

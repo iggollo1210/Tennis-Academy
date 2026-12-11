@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "io.github.iggollo1210.gastoscasa",
+    "sha256_cert_fingerprints": ["2D:72:A5:38:3B:06:07:94:A3:1D:D7:BB:FA:B3:C2:CB:16:A9:42:13:DB:6B:A9:EF:EE:6D:06:2B:A5:D9:FF:F7"]
+  }
+}]
