@@ -6,7 +6,7 @@
 //  - Sin conexión: la pantalla principal solo se sirve como respaldo de una NAVEGACIÓN;
 //    para cualquier otro recurso que falte se devuelve un error normal (no index.html).
 const PREFIX = 'casa-';
-const VERSION = 'v10';
+const VERSION = 'v11';
 const CACHE = PREFIX + VERSION;
 const SCOPE = self.registration.scope;            // carpeta de esta app
 const ROOT = new URL('../', SCOPE).href;     // raíz del sitio de la academia

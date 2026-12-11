@@ -57,6 +57,17 @@ export function removeBill(db, id) {
   db.bills = db.bills.filter((v) => v.id !== id);
   for (const k of Object.keys(db.months)) delete db.months[k][id];
 }
+// Mueve un gasto de la posición `from` a `to` dentro de `ids` (los visibles, en su orden actual).
+// Los gastos que no están en `ids` no cambian de sitio.
+export function reorderBills(db, ids, from, to) {
+  if (from === to || from < 0 || to < 0 || from >= ids.length || to >= ids.length) return false;
+  const order = ids.slice(); const [m] = order.splice(from, 1); order.splice(to, 0, m);
+  const set = new Set(ids), byId = new Map(db.bills.map((b) => [b.id, b]));
+  const pos = []; db.bills.forEach((b, k) => { if (set.has(b.id)) pos.push(k); });
+  if (pos.length !== order.length) return false;
+  pos.forEach((p, k) => { db.bills[p] = byId.get(order[k]); });
+  return true;
+}
 export function moveBill(db, id, d) {
   const i = db.bills.findIndex((b) => b.id === id), j = i + d;
   if (i < 0 || j < 0 || j >= db.bills.length) return false;

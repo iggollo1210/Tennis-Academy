@@ -81,6 +81,27 @@ async function login(page,pw='ok'){await page.fill('#sbEmail','yo@ejemplo.com');
    await page.click('text=Hipoteca');await page.waitForSelector('#bmA');await page.fill('#bmA','999');await page.click('button:has-text("Guardar")');await page.waitForSelector('#toast:not([hidden])');
    ok(/No se pudo guardar/.test(await page.innerText('#toast')),'fallo → aviso');
    ok(!(await page.locator('text=999').count()),'importe fallido no se muestra');
+   await page.evaluate(()=>window.__failRpc=false);
+   ok(!(await page.locator('text=▲').count()),'ya no hay flechas ▲▼');
+   const names=async()=>page.$$eval('#main [data-sid] .n',ns=>ns.map(n=>n.textContent.replace(/^\S+\s/,'')));
+   const before=await names();
+   const box=async t=>(await page.locator('[data-sid]',{hasText:t}).first().boundingBox());
+   const a=await box(before[0]),z=await box(before[2]);
+   await page.mouse.move(a.x+a.width/2,a.y+a.height/2);await page.mouse.down();await page.waitForTimeout(250);
+   await page.mouse.move(a.x+a.width/2,a.y+a.height/2+3);await page.mouse.up();await page.waitForTimeout(300);
+   ok(JSON.stringify(await names())===JSON.stringify(before),'pulsación corta no reordena');
+   ok(await page.locator('#scrim').isVisible(),'pulsación corta sigue abriendo la ficha');
+   await page.evaluate(()=>document.querySelector('#scrim').hidden=true);
+   await page.mouse.move(a.x+a.width/2,a.y+a.height/2);await page.mouse.down();await page.waitForTimeout(600);
+   for(let k=1;k<=10;k++)await page.mouse.move(a.x+a.width/2,a.y+a.height/2+(z.y+z.height*0.8-a.y-a.height/2)*k/10);
+   await page.mouse.up();await page.waitForTimeout(500);
+   const after=await names();
+   ok(after[2]===before[0]&&after[0]===before[1],'mantener pulsado y arrastrar reordena ('+after.slice(0,3).join(',')+')');
+   const so=await page.evaluate(()=>JSON.parse(localStorage.getItem('fake-db')).casa_bills.sort((x,y)=>x.sort_order-y.sort_order).map(b=>b.name));
+   ok(so.indexOf(before[0])>so.indexOf(before[2]),'el nuevo orden está guardado en la base');
+   await page.reload();await page.waitForSelector('text=Hipoteca');
+   ok(JSON.stringify((await names()).slice(0,3))===JSON.stringify(after.slice(0,3)),'el orden sobrevive a recargar');
+   const sh=await page.evaluate(()=>{const s=document.querySelector('#sheet');return s?s.innerText.slice(0,80):''});ok(!(await page.locator('#sheet').isVisible().catch(()=>false)),'arrastrar no abre la ficha del gasto '+sh);
    ok(errs.length===0,'sin errores JS '+errs.join('|'));await ctx.close()}
   /* sin configurar */
   {const ctx=await browser.newContext({serviceWorkers:'block'});const page=await ctx.newPage();await page.goto(B+'horas/');await page.waitForSelector('text=Falta conectar la app');console.log('Sin configurar\n  ✓ muestra "falta conectar" y no datos');await ctx.close()}

@@ -89,7 +89,7 @@ th,td{padding:7px 7px;text-align:right;border-top:1px solid var(--line);white-sp
 thead th{color:var(--muted);font-weight:600}
 tbody th,tfoot th{text-align:left;position:sticky;left:0;background:var(--surface);font-weight:600;max-width:120px;overflow:hidden;text-overflow:ellipsis}
 td.pend{color:var(--exp);font-weight:600}td.tot{font-weight:700}tfoot td,tfoot th{font-weight:700}
-.h1r{display:flex}.swrap{position:relative;overflow:hidden;border-top:1px solid var(--line)}.swrap:first-of-type,h2+.swrap{border-top:0}.swrap .row{background:var(--surface);position:relative;transition:transform .2s;touch-action:pan-y;border-top:0;user-select:none;-webkit-user-select:none}.swdel{position:absolute;right:0;top:0;bottom:0;width:88px;background:#C62828;color:#fff;font-weight:700}.mv{display:flex;flex-direction:column;flex:none}.mv button{width:34px;height:24px;font-size:11px;color:var(--muted);border-radius:6px}.mv button:disabled{opacity:.25}.mv button:not(:disabled):active{background:var(--line)}h1>span{display:flex}thead th:first-child{text-align:left;position:sticky;left:0;background:var(--surface)}
+.h1r{display:flex}.swrap{position:relative;overflow:hidden;border-top:1px solid var(--line)}.swrap:first-of-type,h2+.swrap{border-top:0}.swrap .row{background:var(--surface);position:relative;transition:transform .2s;touch-action:pan-y;border-top:0;user-select:none;-webkit-user-select:none}.swdel{position:absolute;right:0;top:0;bottom:0;width:88px;background:#C62828;color:#fff;font-weight:700}.swrap .row{-webkit-touch-callout:none}.swrap.lift{z-index:5;overflow:visible;box-shadow:0 6px 18px rgba(0,0,0,.25);border-radius:12px;transition:none}.swrap.lift .row{border-radius:12px;padding-left:6px;padding-right:6px}.swrap.lift .swdel{visibility:hidden}h1>span{display:flex}thead th:first-child{text-align:left;position:sticky;left:0;background:var(--surface)}
 </style></head><body>
 <div class="wrap" id="main"></div>
 <button class="fab" id="fab" aria-label="Anotar imprevisto">+</button>
@@ -99,7 +99,7 @@ td.pend{color:var(--exp);font-weight:600}td.tot{font-weight:700}tfoot td,tfoot t
 <div class="lock" id="lock" hidden></div>
 <script src="../shared/vendor/supabase.js"></script>
 <script type="module">
-import {SPEC,toRows,fromRows,fromLocal,emptyDb,defaultBills,ymOf,mIdx,ymPrev,applies,entry as _entry,billAmt as _billAmt,monthItems as _monthItems,totals,setEntry as _setEntry} from '../data/casa.js';
+import {SPEC,toRows,fromRows,fromLocal,emptyDb,defaultBills,ymOf,mIdx,ymPrev,applies,entry as _entry,billAmt as _billAmt,monthItems as _monthItems,totals,setEntry as _setEntry,reorderBills} from '../data/casa.js';
 import {newId} from '../data/common.js';
 import {createStore,friendlyError} from '../shared/store.js';
 import {startWithAuth,showBusy,hideBusy,confirmDialog,showFatal,signOut,currentEmail,faceIdButton} from '../shared/auth-ui.js';
@@ -185,13 +185,11 @@ function itemRow(i,ym,ids){
   const st=status(i,ym),edit=()=>i.kind==='b'?openBillMonth(i.b,ym):openExtra(i.x.id);
   let row;
   const kids=[];
-  if(i.kind==='b'&&ids){const k=ids.indexOf(i.id);kids.push(h('div',{class:'mv'},h('button',{'aria-label':'Subir '+i.name,disabled:k===0,onclick:()=>moveAmong(i.id,-1,ids)},'▲'),h('button',{'aria-label':'Bajar '+i.name,disabled:k===ids.length-1,onclick:()=>moveAmong(i.id,1,ids)},'▼')))}
   kids.push(h('button',{class:'chk','aria-pressed':String(i.paid),'aria-label':(i.paid?'Marcar pendiente: ':'Marcar pagado: ')+i.name,onclick:()=>togglePaid(i)},i.paid?'✓':''),
     h('button',{class:'t',style:'text-align:left;flex:1;min-width:0',onclick:()=>{if(row._open){row._close();return}edit()}},h('div',{class:'n'},i.icon+' '+i.name),h('div',{class:'s '+st.cls},st.txt+(i.note?' · '+i.note:''))),
     h('button',{class:'v',onclick:()=>{if(row._open){row._close();return}edit()}},i.amt==null?'—':money(i.amt)));
   row=h('div',{class:'row'+(i.paid?' paid':'')},kids);
-  return h('div',{class:'swrap'},h('button',{class:'swdel','aria-label':'Borrar '+i.name,onclick:()=>i.kind==='b'?askBillMonth(i,ym):askExtra(i.x)},'Borrar'),swipeable(row))}
-async function moveAmong(id,d,ids){const k=ids.indexOf(id),t=ids[k+d];if(t==null)return;const a=db.bills.findIndex(b=>b.id===id),b=db.bills.findIndex(b=>b.id===t);[db.bills[a],db.bills[b]]=[db.bills[b],db.bills[a]];if(await persist())render()}
+  return h('div',{class:'swrap','data-sid':i.kind==='b'&&ids?i.id:null},h('button',{class:'swdel','aria-label':'Borrar '+i.name,onclick:()=>i.kind==='b'?askBillMonth(i,ym):askExtra(i.x)},'Borrar'),swipeable(row,i.kind==='b'?ids:null))}
 function askBillMonth(i,ym){
   openSheet(h('h3',null,'¿Qué hago con "'+i.name+'"?',xbtn()),
     h('button',{class:'btn ghost block',onclick:()=>{setEntry(i.b,ym,{skip:true});done('Quitado de este mes')}},'Quitar solo de este mes'),
@@ -216,7 +214,7 @@ function vCasa(m){
   ex.forEach(i=>c2.append(itemRow(i,ym,null)));
   c2.append(h('button',{class:'btn ghost block',onclick:()=>openExtra()},'+ Anotar imprevisto'));
   m.append(c2);
-  m.append(h('div',{class:'hint',style:'text-align:center'},'Círculo: marcar pagado · Toca el nombre: cambiar importe · ▲▼: ordenar · Desliza ←: quitar o borrar'));
+  m.append(h('div',{class:'hint',style:'text-align:center'},'Círculo: marcar pagado · Toca el nombre: cambiar importe · Mantén pulsado y arrastra: ordenar · Desliza ←: quitar o borrar'));
 }
 function openBillMonth(b,ym){
   const e=entry(b,ym),eff=billAmt(b,ym);let paid=!!e.paid;
@@ -283,12 +281,12 @@ function vYear(m){
 function vMore(m){
   m.append(h('h1',null,'Más'));
   const item=(i,t,s,f)=>h('button',{class:'row',onclick:f},h('span',{class:'ico'},i),h('span',{class:'t',style:'text-align:left'},h('div',{class:'n'},t),h('div',{class:'s'},s)),h('span',null,'›'));
-  const bc=h('div',{class:'card'},h('h2',null,'Gastos fijos',h('small',null,db.bills.length+' en total · desliza ← para borrar')));
+  const bc=h('div',{class:'card'},h('h2',null,'Gastos fijos',h('small',null,db.bills.length+' en total · mantén pulsado para ordenar · desliza ← para borrar')));
+  const allIds=db.bills.map(b=>b.id);
   db.bills.forEach((b,k)=>{const a=billAmt(b,curYm());
     const row=h('div',{class:'row'},
-      h('div',{class:'mv'},h('button',{'aria-label':'Subir '+b.name,disabled:k===0,onclick:()=>moveBill(b.id,-1)},'▲'),h('button',{'aria-label':'Bajar '+b.name,disabled:k===db.bills.length-1,onclick:()=>moveBill(b.id,1)},'▼')),
       h('button',{class:'t',style:'display:flex;align-items:center;gap:10px;text-align:left;flex:1;min-width:0',onclick:()=>{if(row._open){row._close();return}openBillForm(b.id)}},h('span',{class:'ico'},b.icon),h('span',{style:'min-width:0;flex:1'},h('div',{class:'n'},b.name),h('div',{class:'s'},EVERY[b.every]+(b.variable?' · variable':''))),h('span',{class:'v'},a!=null?money(a):'—')));
-    bc.append(h('div',{class:'swrap'},h('button',{class:'swdel','aria-label':'Borrar '+b.name,onclick:()=>delBill(b.id)},'Borrar'),swipeable(row)))});
+    bc.append(h('div',{class:'swrap','data-sid':b.id},h('button',{class:'swdel','aria-label':'Borrar '+b.name,onclick:()=>delBill(b.id)},'Borrar'),swipeable(row,allIds)))});
   bc.append(h('button',{class:'btn block',onclick:()=>openBillForm()},'+ Añadir gasto fijo'));
   const have=db.bills.map(b=>b.name.toLowerCase());const sug=SUG.filter(x=>!have.includes(x.name.toLowerCase()));
   if(sug.length)bc.append(h('div',{class:'hint',style:'margin:12px 0 6px'},'Añadir rápido:'),h('div',{class:'chips'},sug.map(x=>h('button',{class:'chip',onclick:()=>openBillForm(null,x)},x.icon+' '+x.name))));
@@ -300,7 +298,7 @@ function vMore(m){
     readLocal()?h('button',{class:'btn ghost block',onclick:async()=>{if(await confirmDialog({title:'Importar datos del móvil',text:'Se sustituirán los datos actuales de tu cuenta por los que hay guardados en este teléfono. No se borra nada del móvil.',yes:'Importar',no:'Cancelar'}))await importLocal()}},'Importar datos antiguos de este móvil'):null,
     faceIdButton(toast),
     h('button',{class:'btn ghost block',onclick:signOut},'Cerrar sesión')));
-  m.append(h('div',{class:'hint',style:'text-align:center;margin-top:14px'},'Gastos de casa · versión 9 (nube)'));
+  m.append(h('div',{class:'hint',style:'text-align:center;margin-top:14px'},'Gastos de casa · versión 10 (nube)'));
 }
 function openBillList(){
   openSheet(h('h3',null,'Gastos fijos',xbtn()),db.bills.map(b=>{const a=billAmt(b,curYm());return h('button',{class:'row',onclick:()=>openBillForm(b.id)},h('span',{class:'ico'},b.icon),h('span',{class:'t',style:'text-align:left'},h('div',{class:'n'},b.name),h('div',{class:'s'},EVERY[b.every]+(b.variable?' · importe variable':'')+' · día '+b.day)),h('span',{class:'v'},a!=null?money(a):'—'))}),h('button',{class:'btn block',onclick:()=>openBillForm()},'+ Nuevo gasto fijo'));
@@ -333,17 +331,36 @@ function openBillForm(id,pre){
     b?h('button',{class:'btn ghost block',onclick:()=>{b.end=ymPrev(ym);done('Dejará de contarse desde este mes')}},'Dejar de contarlo desde este mes'):null,
     b?h('button',{class:'btn danger block',onclick:()=>ask('Se borrará "'+b.name+'" y su historial de pagos. No se puede deshacer.',()=>{db.bills=db.bills.filter(v=>v.id!==b.id);for(const k of Object.keys(db.months))delete db.months[k][b.id];done('Gasto fijo borrado')})},'Borrar del todo'):null);
 }
-function swipeable(row){
-  const W=88;let x0=0,y0=0,dx=0,drag=false,horiz=null,base=0;row._open=false;
+function swipeable(row,sortIds){
+  const W=88,LP=450;let x0=0,y0=0,dx=0,drag=false,horiz=null,base=0,lp=null,sorting=null;row._open=false;
   row._close=()=>{row._open=false;row.style.transform='';};
   const setX=v=>{row.style.transform='translateX('+v+'px)'};
-  row.addEventListener('pointerdown',e=>{if(e.target.closest('.mv'))return;x0=e.clientX;y0=e.clientY;dx=0;drag=true;horiz=null;base=row._open?-W:0;row.style.transition='none'});
-  row.addEventListener('pointermove',e=>{if(!drag)return;dx=e.clientX-x0;const dy=e.clientY-y0;if(horiz===null&&(Math.abs(dx)>8||Math.abs(dy)>8))horiz=Math.abs(dx)>Math.abs(dy);if(horiz)setX(Math.max(-W,Math.min(0,base+dx)))});
-  const end=()=>{if(!drag)return;drag=false;row.style.transition='';if(horiz){const fin=base+dx;if(fin<-W/2){row._open=true;setX(-W)}else{row._open=false;setX(0);row.style.transform=''}row._swiped=true;setTimeout(()=>row._swiped=false,50)}};
-  row.addEventListener('pointerup',end);row.addEventListener('pointercancel',end);row.addEventListener('pointerleave',e=>{if(drag&&e.pointerType==='mouse')end()});
+  const stopLp=()=>{if(lp){clearTimeout(lp);lp=null}};
+  function startSort(pid){
+    const wrap=row.parentNode;if(!wrap||!wrap.parentNode)return;
+    const list=[...wrap.parentNode.children].filter(n=>n.dataset&&n.dataset.sid);const from=list.indexOf(wrap);if(from<0||list.length<2)return;
+    try{row.setPointerCapture(pid)}catch(e){}
+    try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}
+    const mids=list.map(n=>{const r=n.getBoundingClientRect();return r.top+r.height/2}),hg=wrap.getBoundingClientRect().height;
+    wrap.classList.add('lift');list.forEach(n=>{if(n!==wrap)n.style.transition='transform .15s'});
+    let to=from;
+    sorting={move(dy){wrap.style.transform='translateY('+dy+'px)';const c=mids[from]+dy;to=0;list.forEach((n,k)=>{if(k!==from&&mids[k]<c)to++});
+        list.forEach((n,k)=>{if(k===from)return;n.style.transform=(k>from&&k<=to)?'translateY(-'+hg+'px)':(k<from&&k>=to)?'translateY('+hg+'px)':''})},
+      end(){list.forEach(n=>{n.style.transform='';n.style.transition=''});wrap.classList.remove('lift');
+        if(to!==from&&reorderBills(db,sortIds,from,to))persist().then(ok=>{if(ok)render()});}};
+  }
+  row.addEventListener('contextmenu',e=>{if(sortIds)e.preventDefault()});
+  row.addEventListener('touchmove',e=>{if(sorting)e.preventDefault()},{passive:false});
+  row.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;dx=0;drag=true;horiz=null;base=row._open?-W:0;row.style.transition='none';
+    stopLp();if(sortIds&&!row._open){const pid=e.pointerId;lp=setTimeout(()=>{lp=null;if(drag&&horiz===null)startSort(pid)},LP)}});
+  row.addEventListener('pointermove',e=>{if(!drag)return;if(sorting){e.preventDefault();sorting.move(e.clientY-y0);return}
+    dx=e.clientX-x0;const dy=e.clientY-y0;if(horiz===null&&(Math.abs(dx)>8||Math.abs(dy)>8)){stopLp();horiz=Math.abs(dx)>Math.abs(dy)}if(horiz)setX(Math.max(-W,Math.min(0,base+dx)))});
+  const end=()=>{stopLp();if(!drag)return;drag=false;row.style.transition='';
+    if(sorting){const st=sorting;sorting=null;st.end();row._swiped=true;setTimeout(()=>row._swiped=false,50);return}
+    if(horiz){const fin=base+dx;if(fin<-W/2){row._open=true;setX(-W)}else{row._open=false;setX(0);row.style.transform=''}row._swiped=true;setTimeout(()=>row._swiped=false,50)}};
+  row.addEventListener('pointerup',end);row.addEventListener('pointercancel',end);row.addEventListener('pointerleave',e=>{if(drag&&!sorting&&e.pointerType==='mouse')end()});
   row.addEventListener('click',e=>{if(row._swiped){e.stopPropagation();e.preventDefault()}},true);
   return row}
-async function moveBill(id,d){const i=db.bills.findIndex(b=>b.id===id),j=i+d;if(i<0||j<0||j>=db.bills.length)return;[db.bills[i],db.bills[j]]=[db.bills[j],db.bills[i]];if(await persist())render()}
 function delBill(id){const b=db.bills.find(v=>v.id===id);if(!b)return;openSheet(h('h3',null,'¿Borrar "'+b.name+'"?',xbtn()),h('p',null,'Se quitará de todos los meses, con su historial de pagos. No se puede deshacer.'),h('button',{class:'btn danger block',onclick:()=>{db.bills=db.bills.filter(v=>v.id!==id);for(const k of Object.keys(db.months))delete db.months[k][id];done('Gasto fijo borrado')}},'Sí, borrar'),h('button',{class:'btn ghost block',onclick:()=>{closeSheet();render()}},'No, conservar'))}
 function ymPrev(ym){const i=mIdx(ym)-1;return ymOf(Math.floor(i/12),i%12)}
 /* ajustes */

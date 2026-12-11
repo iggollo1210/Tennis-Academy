@@ -49,6 +49,16 @@ test('mover gasto fijo cambia sort_order y el diff solo toca los dos', async () 
   assert.deepEqual(d.map((x) => x.t), ['casa_bills']);
   assert.equal(d[0].upsert.length, 2);
 });
+test('reordenar arrastrando: mueve dentro de los visibles y no toca los demás', () => {
+  const db = K.emptyDb(); db.bills.push(bill({ id: 'a', name: 'A' }), bill({ id: 'b', name: 'B' }), bill({ id: 'c', name: 'C' }), bill({ id: 'd', name: 'D' }));
+  assert.equal(K.reorderBills(db, ['a', 'c', 'd'], 2, 0), true);
+  assert.deepEqual(db.bills.map((b) => b.id), ['d', 'b', 'a', 'c']);
+  assert.equal(K.reorderBills(db, ['d', 'b', 'a', 'c'], 0, 3), true);
+  assert.deepEqual(db.bills.map((b) => b.id), ['b', 'a', 'c', 'd']);
+  assert.equal(K.reorderBills(db, ['b', 'a'], 1, 1), false);
+  assert.equal(K.reorderBills(db, ['b', 'zz'], 0, 1), false);
+  assert.deepEqual(db.bills.map((b) => b.id), ['b', 'a', 'c', 'd']);
+});
 test('migración: ids nuevos, frecuencia/día inválidos corregidos, importes negativos y meses malos descartados', () => {
   const old = { bills: [{ id: 'z1', name: 'Luz', icon: '💡', every: 5, start: '2026-01', day: 40, variable: true, hist: [{ from: '2026-01', amt: 50 }, { from: 'xx', amt: 1 }] }, { id: 'z2', name: '' }],
     months: { '2026-02': { z1: { paid: true, date: '2026-02-03', amt: -5 }, zz: { paid: true } }, bad: {} }, extras: [{ id: 'e', name: 'A', amt: 0, date: '2026-02-01' }, { id: 'f', name: 'B', amt: 10, date: '2026-02-01', paid: true }], pin: 'h1' };

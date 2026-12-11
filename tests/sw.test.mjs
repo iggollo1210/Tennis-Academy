@@ -30,9 +30,9 @@ function load(file, scope, store) {
 const run = (h, ev) => new Promise((res) => { let p; h({ ...ev, waitUntil: (x) => (p = x), respondWith: (x) => (p = x) }); Promise.resolve(p).then(res); });
 
 test('actualizar una app NO borra las cachés de las otras', async () => {
-  const store = { 'cobros-v5': new Map(), 'horas-v2': new Map(), 'casa-v8': new Map(), 'cobros-v7': new Map(), 'horas-v4': new Map(), 'casa-v10': new Map(), 'otra-cosa': new Map() };
+  const store = { 'cobros-v5': new Map(), 'horas-v2': new Map(), 'casa-v8': new Map(), 'cobros-v7': new Map(), 'horas-v4': new Map(), 'casa-v11': new Map(), 'otra-cosa': new Map() };
   for (const [name, [file, scope]] of Object.entries(APPS)) await run(load(file, scope, store).handlers.activate, {});
-  assert.deepEqual(Object.keys(store).sort(), ['casa-v10', 'cobros-v7', 'horas-v4', 'otra-cosa']);
+  assert.deepEqual(Object.keys(store).sort(), ['casa-v11', 'cobros-v7', 'horas-v4', 'otra-cosa']);
 });
 test('activar solo borra versiones antiguas del propio prefijo', async () => {
   const store = { 'horas-v1': new Map(), 'horas-v4': new Map(), 'casa-v1': new Map() };
@@ -68,6 +68,6 @@ test('solo guarda respuestas correctas del mismo dominio y no métodos distintos
   const sw = load('finanzas/sw.js', BASE + 'finanzas/', store);
   sw.setFetch(async () => ({ ok: false, type: 'basic', clone() { return this; } }));
   await run(sw.handlers.fetch, { request: { url: BASE + 'finanzas/index.html', method: 'GET', mode: 'navigate' } });
-  assert.equal([...(store['casa-v10'] || [])].length, 0);
+  assert.equal([...(store['casa-v11'] || [])].length, 0);
   let r = false; sw.handlers.fetch({ request: { url: BASE + 'finanzas/index.html', method: 'POST' }, respondWith: () => (r = true) }); assert.equal(r, false);
 });
