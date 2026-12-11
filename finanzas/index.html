@@ -117,6 +117,7 @@ const money=n=>eur.format(n||0);
 function parseNum(s){const n=parseFloat(String(s).trim().replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:NaN}
 const fdate=s=>{if(!s)return '';const [y,m,d]=s.split('-');return +d+' '+MES[+m-1].slice(0,3)};
 const EVERY={1:'Cada mes',2:'Cada 2 meses',3:'Cada 3 meses',6:'Cada 6 meses',12:'Una vez al año'};
+const SUG=[{name:'Gas',icon:'🔥',every:2,variable:true},{name:'Teléfono móvil',icon:'📱',every:1},{name:'IBI',icon:'🏛️',every:12},{name:'Tasa de basuras',icon:'🗑️',every:12},{name:'Seguro del coche',icon:'🚗',every:12},{name:'Garaje',icon:'🅿️',every:1},{name:'Limpieza',icon:'🧹',every:1},{name:'Suscripciones TV',icon:'📺',every:1},{name:'Calefacción',icon:'♨️',every:1,variable:true},{name:'Mantenimiento caldera',icon:'🔧',every:12},{name:'Jardín',icon:'🌿',every:1}];
 function defaultDb(){
   const st=nowYm();
   const B=[['Hipoteca','🏠',1,false],['Seguro del hogar','🛡️',12,false],['Seguro de vida','❤️',12,false],['Alarma','🚨',1,false],['Gastos de la comunidad','🏢',1,false],['Luz','💡',1,true],['Agua','💧',2,true],['Internet','🌐',1,false]];
@@ -249,23 +250,29 @@ function vYear(m){
 function vMore(m){
   m.append(h('h1',null,'Más'));
   const item=(i,t,s,f)=>h('button',{class:'row',onclick:f},h('span',{class:'ico'},i),h('span',{class:'t',style:'text-align:left'},h('div',{class:'n'},t),h('div',{class:'s'},s)),h('span',null,'›'));
-  m.append(h('div',{class:'card',style:'padding:4px 14px'},item('📋','Gastos fijos',db.bills.length+' conceptos: hipoteca, seguros, luz…',openBillList),item('🔒','Bloqueo con PIN',db.pin?'Activado':'Desactivado',openPin)));
+  const bc=h('div',{class:'card'},h('h2',null,'Gastos fijos',h('small',null,db.bills.length+' en total')));
+  for(const b of db.bills){const a=billAmt(b,curYm());bc.append(h('button',{class:'row',onclick:()=>openBillForm(b.id)},h('span',{class:'ico'},b.icon),h('span',{class:'t',style:'text-align:left'},h('div',{class:'n'},b.name),h('div',{class:'s'},EVERY[b.every]+(b.variable?' · variable':''))),h('span',{class:'v'},a!=null?money(a):'—')))}
+  bc.append(h('button',{class:'btn block',onclick:()=>openBillForm()},'+ Añadir gasto fijo'));
+  const have=db.bills.map(b=>b.name.toLowerCase());const sug=SUG.filter(x=>!have.includes(x.name.toLowerCase()));
+  if(sug.length)bc.append(h('div',{class:'hint',style:'margin:12px 0 6px'},'Añadir rápido:'),h('div',{class:'chips'},sug.map(x=>h('button',{class:'chip',onclick:()=>openBillForm(null,x)},x.icon+' '+x.name))));
+  m.append(bc);
+  m.append(h('div',{class:'card',style:'padding:4px 14px'},item('🔒','Bloqueo con PIN',db.pin?'Activado':'Desactivado',openPin)));
   m.append(h('div',{class:'card',style:'padding:4px 14px'},item('💾','Copia de seguridad',db.lastBackup?'Última: '+new Date(db.lastBackup).toLocaleDateString('es-ES'):'Aún no has hecho ninguna',openBackup),item('📄','Exportar a CSV','Para abrir en Excel',exportCsv)));
-  m.append(h('div',{class:'hint',style:'text-align:center;margin-top:14px'},'Gastos de casa · versión 2 · los datos se guardan solo en este dispositivo'));
+  m.append(h('div',{class:'hint',style:'text-align:center;margin-top:14px'},'Gastos de casa · versión 3 · los datos se guardan solo en este dispositivo'));
 }
 function openBillList(){
   openSheet(h('h3',null,'Gastos fijos',xbtn()),db.bills.map(b=>{const a=billAmt(b,curYm());return h('button',{class:'row',onclick:()=>openBillForm(b.id)},h('span',{class:'ico'},b.icon),h('span',{class:'t',style:'text-align:left'},h('div',{class:'n'},b.name),h('div',{class:'s'},EVERY[b.every]+(b.variable?' · importe variable':'')+' · día '+b.day)),h('span',{class:'v'},a!=null?money(a):'—'))}),h('button',{class:'btn block',onclick:()=>openBillForm()},'+ Nuevo gasto fijo'));
 }
-function openBillForm(id){
-  const b=id?db.bills.find(v=>v.id===id):null;const ym=curYm();
-  const name=h('input',{type:'text',id:'fN',value:b?b.name:'',placeholder:'Ej. Hipoteca',maxlength:'30'});
-  const icon=h('input',{type:'text',id:'fI',value:b?b.icon:'🧾',maxlength:'4',style:'font-size:24px;text-align:center'});
+function openBillForm(id,pre){
+  const b=id?db.bills.find(v=>v.id===id):null;const ym=curYm();pre=pre||{};
+  const name=h('input',{type:'text',id:'fN',value:b?b.name:(pre.name||''),placeholder:'Ej. Hipoteca',maxlength:'30'});
+  const icon=h('input',{type:'text',id:'fI',value:b?b.icon:(pre.icon||'🧾'),maxlength:'4',style:'font-size:24px;text-align:center'});
   const cur0=b?billAmt(b,ym):null;
   const amt=h('input',{type:'text',id:'fA',inputmode:'decimal',value:cur0!=null?String(cur0).replace('.',','):'',placeholder:'0,00'});
-  const ev=h('select',{id:'fE'},Object.entries(EVERY).map(([k,v])=>h('option',{value:k,selected:b&&String(b.every)===k||(!b&&k==='1')},v)));
+  const ev=h('select',{id:'fE'},Object.entries(EVERY).map(([k,v])=>h('option',{value:k,selected:b?String(b.every)===k:String(pre.every||1)===k},v)));
   const st=h('input',{type:'month',id:'fS',value:b?b.start:ym});
   const day=h('input',{type:'number',id:'fD',min:'1',max:'31',value:b?b.day:5});
-  let variable=b?b.variable:false;const vb=h('button',{type:'button',class:'chip','aria-pressed':String(variable),onclick:()=>{variable=!variable;vb.setAttribute('aria-pressed',String(variable))}},'Importe variable (cambia cada mes)');
+  let variable=b?b.variable:!!pre.variable;const vb=h('button',{type:'button',class:'chip','aria-pressed':String(variable),onclick:()=>{variable=!variable;vb.setAttribute('aria-pressed',String(variable))}},'Importe variable (cambia cada mes)');
   const msg=h('div',{class:'hint',style:'color:var(--exp)',role:'alert'});
   openSheet(h('h3',null,b?'Editar gasto fijo':'Nuevo gasto fijo',xbtn()),
     h('div',{class:'fld'},h('label',{for:'fN'},'Nombre'),name),h('div',{class:'fld'},h('label',{for:'fI'},'Icono (un emoji)'),icon),
@@ -280,7 +287,7 @@ function openBillForm(id){
       if(!st.value){msg.textContent='Elige el mes de inicio.';return}
       if(b){b.name=n;b.icon=icon.value||'🧾';b.every=+ev.value;b.start=st.value;b.day=d;b.variable=variable;if(a!==null&&a!==billAmt(b,ym)){b.hist.push({from:ym<b.start?b.start:ym,amt:a});for(const k of Object.keys(db.months))if(k>=ym&&db.months[k][b.id]&&db.months[k][b.id].amt!=null)delete db.months[k][b.id].amt}}
       else db.bills.push({id:uid(),name:n,icon:icon.value||'🧾',every:+ev.value,start:st.value,end:null,day:d,variable,hist:a!==null?[{from:st.value,amt:a}]:[],order:0});
-      done('Gasto fijo guardado')}},'Guardar'),
+      done(b?'Gasto fijo guardado':'Gasto fijo añadido')}},'Guardar'),
     b?h('button',{class:'btn ghost block',onclick:()=>{b.end=ymPrev(ym);done('Dejará de contarse desde este mes')}},'Dejar de contarlo desde este mes'):null,
     b?h('button',{class:'btn danger block',onclick:()=>ask('Se borrará "'+b.name+'" y su historial de pagos. No se puede deshacer.',()=>{db.bills=db.bills.filter(v=>v.id!==b.id);for(const k of Object.keys(db.months))delete db.months[k][b.id];done('Gasto fijo borrado')})},'Borrar del todo'):null);
 }
