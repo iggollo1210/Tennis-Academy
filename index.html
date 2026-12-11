@@ -178,7 +178,7 @@ textarea{min-height:90px;resize:vertical;font-size:13px}
 import {SPEC,toRows,fromRows,fromLocal,emptyDb,mkey,shift,feeFor as _feeFor,setFee as _setFee,inMonth as _inMonth,isPaid as _isPaid,addToMonth as _addToMonth,togglePaid as _togglePaid,removeStudent,removeFromMonth,totals as _totals} from './data/cobros.js';
 import {newId} from './data/common.js';
 import {createStore,friendlyError} from './shared/store.js';
-import {startWithAuth,showBusy,hideBusy,confirmDialog,showFatal,signOut,currentEmail} from './shared/auth-ui.js';
+import {startWithAuth,showBusy,hideBusy,confirmDialog,showFatal,signOut,currentEmail,faceIdButton} from './shared/auth-ui.js';
 (function(){
 const KEY='cobros-tenis-v1';
 const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -478,8 +478,9 @@ function openMenu(){
     h('h3',null,'Cuenta'),
     h('div',{class:'hint'},'Sesión iniciada como '+userEmail),
     readLocal()?h('button',{class:'btn ghost block',onclick:async()=>{if(await confirmDialog({title:'Importar datos del móvil',text:'Se sustituirán los datos actuales de tu cuenta por los que hay guardados en este teléfono. No se borra nada del móvil.',yes:'Importar',no:'Cancelar'}))await importLocal()}},'Importar datos antiguos de este móvil'):null,
+    faceIdButton(toast),
     h('button',{class:'btn ghost block',onclick:signOut},'Cerrar sesión'),
-    h('div',{class:'hint',style:'text-align:center'},'IG Tennis · versión 6 (nube)')
+    h('div',{class:'hint',style:'text-align:center'},'IG Tennis · versión 7 (nube)')
   );
 }
 

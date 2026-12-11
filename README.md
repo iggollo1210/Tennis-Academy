@@ -165,6 +165,17 @@ Cada app tiene en su menú: **Guardar copia en un archivo** (`.json`) y **Restau
 
 ---
 
+## 8b. Face ID / Touch ID
+
+En el menú de cada app (**Cuenta**) hay **Activar bloqueo con Face ID** (solo aparece si el dispositivo lo permite).
+
+- Al activarlo en un dispositivo, las tres apps piden Face ID al abrirlas y al volver tras más de 1 minuto en segundo plano.
+- Es un bloqueo **local de ese dispositivo** (WebAuthn): la contraseña de Supabase sigue siendo el acceso real. Si falla Face ID, pulsa *Entrar con contraseña* (cierra sesión y pide la contraseña).
+- Se activa una vez por dispositivo y vale para las tres apps (mismo dominio). Puedes desactivarlo desde el mismo botón.
+- Gastos de casa conserva además su PIN opcional.
+
+---
+
 ## 9. Precios por hora con histórico (Horas IG)
 
 - En ☰ → entrenador: cambia el precio e indica **"vale desde el día"**. Los meses anteriores no cambian.
@@ -195,7 +206,7 @@ tests/                           tests automáticos
 **Tests** (necesitan Node 22+):
 ```bash
 npm install
-npm test            # 51 tests: lógica, migración, RLS sobre Postgres real (PGlite), service workers
+npm test            # 54 tests: lógica, migración, RLS sobre Postgres real (PGlite), service workers
 ```
 Prueba en navegador con una base simulada (opcional, necesita Playwright): `node tests/e2e/run.cjs`.
 
