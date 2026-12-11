@@ -109,6 +109,12 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0 0}
 .tag{font-size:11.5px;font-weight:700;border-radius:99px;padding:2px 9px;background:var(--line);color:var(--muted);white-space:nowrap;margin-left:4px}
 .tag.rep{background:hsl(var(--h) var(--cbs) var(--cbl));color:hsl(var(--h) var(--cfs) var(--cfl))}
 .tag.no{background:var(--warn-bg);color:var(--warn)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--line);border-radius:12px;padding:4px;margin:0 0 12px}
+.tabs button{min-height:40px;border-radius:9px;font-weight:600;color:var(--muted)}
+.tabs button[aria-selected=true]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.big{background:var(--accent);color:var(--on-accent);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.big .k{font-size:13px;opacity:.85}.big .m{font:700 30px var(--head);font-variant-numeric:tabular-nums;margin:2px 0}.big .h{font-size:14px;opacity:.9}
+.big+.big{background:var(--surface);color:var(--fg);border:1px solid var(--line)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(30px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;max-width:90%;text-align:center}
 </style></head><body>
 <div class="wrap">
@@ -119,6 +125,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0 0}
       <span class="dot" id="menuDot" hidden></span>
     </button>
   </div>
+  <div class="tabs" role="tablist"><button role="tab" id="tabCal" aria-selected="true">Calendario</button><button role="tab" id="tabPay" aria-selected="false">Horas y pagos</button></div>
   <div class="months">
     <button class="iconbtn" id="prev" aria-label="Mes anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="lbl"><b id="monthLbl"></b><button id="today" hidden>Ir al mes actual</button></div>
@@ -126,6 +133,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0 0}
   </div>
   <div class="cal"><div class="dow" aria-hidden="true"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div class="grid" id="grid"></div></div>
   <div class="card" id="sum"></div>
+  <div class="card" id="pay" hidden></div>
 </div>
 <div class="scrim" id="scrim" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" hidden></div>
@@ -140,7 +148,7 @@ const eur=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',minimum
 const $=s=>document.querySelector(s);
 let db={v:1,coaches:[],shifts:[],rules:[],last:{start:'17:00',end:'19:00'},lastBackup:null};
 let cur={y:new Date().getFullYear(),m:new Date().getMonth()};
-let filterCoach=null,saveFailed=false;
+let filterCoach=null,saveFailed=false,view='cal';
 
 function h(tag,attrs,...kids){const e=document.createElement(tag);for(const [k,v] of Object.entries(attrs||{})){if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(v===true)e.setAttribute(k,'');else if(v!==false&&v!=null)e.setAttribute(k,v)}for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c instanceof Node?c:document.createTextNode(String(c)))}return e}
 const pad=n=>String(n).padStart(2,'0');
@@ -174,9 +182,9 @@ function occ(date){
   return out.filter(o=>coach(o.coachId)).sort((a,b)=>a.start.localeCompare(b.start));
 }
 function monthDays(){return new Date(cur.y,cur.m+1,0).getDate()}
-function monthTotals(){
+function monthTotals(lim){
   const t={};for(const c of db.coaches)t[c.id]={min:0,n:0};
-  for(let d=1;d<=monthDays();d++){for(const o of occ(ds(cur.y,cur.m,d))){if(o.cancelled)continue;t[o.coachId].min+=mins(o.end)-mins(o.start);t[o.coachId].n++}}
+  for(let d=1;d<=(lim||monthDays());d++){for(const o of occ(ds(cur.y,cur.m,d))){if(o.cancelled)continue;t[o.coachId].min+=mins(o.end)-mins(o.start);t[o.coachId].n++}}
   return t;
 }
 function ruleText(r){
@@ -201,7 +209,9 @@ function render(){
       os.length>3?h('span',{class:'more'},'+'+(os.length-3)):null);
     grid.append(cell);
   }
-  renderSummary();
+  renderSummary();renderPay();
+  const isP=view==='pay';$('#grid').parentNode.hidden=isP;$('#sum').hidden=isP;$('#pay').hidden=!isP;
+  $('#tabCal').setAttribute('aria-selected',String(!isP));$('#tabPay').setAttribute('aria-selected',String(isP));
   $('#menuDot').hidden=!(db.coaches.length&&(!db.lastBackup||(Date.now()-new Date(db.lastBackup))/864e5>30));
 }
 function renderSummary(){
@@ -221,6 +231,32 @@ function renderSummary(){
       h('span',{class:'v'},t.min?dur(t.min):'0 h',pay!==null?h('small',null,eur.format(pay)):null)));
   }
   box.append(h('div',{class:'hint',style:'margin:8px 0 0'},filterCoach?'Calendario filtrado por un entrenador. Toca otra vez para ver todos.':'Toca un entrenador para ver solo sus días en el calendario.'));
+}
+function renderPay(){
+  const box=$('#pay');box.replaceChildren();
+  const now=new Date(),isCur=cur.y===now.getFullYear()&&cur.m===now.getMonth();
+  const past=cur.y*12+cur.m<now.getFullYear()*12+now.getMonth();
+  const list=db.coaches.slice().sort((a,b)=>a.name.localeCompare(b.name,'es'));
+  const full=monthTotals(),upto=isCur?monthTotals(now.getDate()):full;
+  const sum=(T)=>({min:list.reduce((a,c)=>a+T[c.id].min,0),pay:list.reduce((a,c)=>a+(c.rate>0?T[c.id].min/60*c.rate:0),0)});
+  const F=sum(full),U=sum(upto);
+  box.append(h('h2',null,'Pagos de '+MES[cur.m],h('small',null,past?'Mes cerrado':isCur?'Mes en curso':'Previsión')));
+  if(!list.length){box.append(h('div',{class:'empty'},h('p',{class:'muted',style:'margin:0'},'Añade entrenadores (☰) y apunta turnos para ver aquí las horas y lo que les debes.')));return}
+  const bigBox=(k,m,hh)=>h('div',{class:'big'},h('div',{class:'k'},k),h('div',{class:'m'},eur.format(m)),h('div',{class:'h'},hh));
+  if(isCur){
+    box.append(bigBox('Debes hasta hoy ('+now.getDate()+' de '+MES[cur.m]+')',U.pay,(U.min?dur(U.min):'0 h')+' trabajadas'));
+    box.append(bigBox('Total previsto a fin de mes',F.pay,(F.min?dur(F.min):'0 h')+' en todo el mes'));
+  }else box.append(bigBox(past?'Total a pagar en '+MES[cur.m]:'Total previsto',F.pay,(F.min?dur(F.min):'0 h')+' en todo el mes'));
+  for(const c of list){
+    const a=full[c.id],b=upto[c.id],rate=c.rate>0;
+    const m1=rate?eur.format(b.min/60*c.rate):null,m2=rate?eur.format(a.min/60*c.rate):null;
+    box.append(h('div',{class:'crow',style:'cursor:default'},
+      h('span',{class:'sdot',style:'--h:'+c.hue},initials(c.name)),
+      h('span',{class:'t'},h('div',{class:'n'},c.name),h('div',{class:'s'},isCur?(b.min?dur(b.min):'0 h')+' hasta hoy · '+(a.min?dur(a.min):'0 h')+' en el mes':(a.min?dur(a.min):'0 h')+' · '+a.n+(a.n===1?' turno':' turnos'))),
+      h('span',{class:'v'},rate?(isCur?m1:m2):(a.min?dur(isCur?b.min:a.min):'0 h'),h('small',null,rate?(isCur?'de '+m2+' previstos':'a pagar'):'sin precio/hora'))));
+  }
+  if(list.some(c=>!(c.rate>0)))box.append(h('div',{class:'hint',style:'margin:8px 0 0'},'Los entrenadores sin precio por hora no suman euros. Ponlo en ☰ → entrenador.'));
+  box.append(h('div',{class:'hint',style:'margin:8px 0 0'},'Los días marcados como "No vino" no cuentan. Cambia de mes con las flechas para ver meses anteriores.'));
 }
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
 function openSheet(...k){const s=$('#sheet');s.replaceChildren(...k.flat().filter(Boolean));$('#scrim').hidden=false;s.scrollTop=0}
@@ -446,10 +482,12 @@ function openMenu(){
       h('button',{class:'btn ghost block',onclick:()=>file.click()},'Elegir archivo de copia'),
       h('button',{class:'btn ghost block',onclick:()=>{paste.hidden=!paste.hidden;pasteGo.hidden=paste.hidden}},'Pegar texto de copia'),
       paste,pasteGo,file,box,rmsg),
-    h('hr'),h('div',{class:'hint',style:'text-align:center'},'Horas IG · versión 1'));
+    h('hr'),h('div',{class:'hint',style:'text-align:center'},'Horas IG · versión 2'));
 }
 
 /* eventos */
+$('#tabCal').onclick=()=>{view='cal';render()};
+$('#tabPay').onclick=()=>{view='pay';render()};
 $('#prev').onclick=()=>{cur.m--;if(cur.m<0){cur.m=11;cur.y--}render()};
 $('#next').onclick=()=>{cur.m++;if(cur.m>11){cur.m=0;cur.y++}render()};
 $('#today').onclick=()=>{const n=new Date();cur={y:n.getFullYear(),m:n.getMonth()};render()};
