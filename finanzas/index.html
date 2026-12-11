@@ -262,7 +262,7 @@ function vMore(m){
   m.append(bc);
   m.append(h('div',{class:'card',style:'padding:4px 14px'},item('🔒','Bloqueo con PIN',db.pin?'Activado':'Desactivado',openPin)));
   m.append(h('div',{class:'card',style:'padding:4px 14px'},item('💾','Copia de seguridad',db.lastBackup?'Última: '+new Date(db.lastBackup).toLocaleDateString('es-ES'):'Aún no has hecho ninguna',openBackup),item('📄','Exportar a CSV','Para abrir en Excel',exportCsv)));
-  m.append(h('div',{class:'hint',style:'text-align:center;margin-top:14px'},'Gastos de casa · versión 5 · los datos se guardan solo en este dispositivo'));
+  m.append(h('div',{class:'hint',style:'text-align:center;margin-top:14px'},'Gastos de casa · versión 6 · los datos se guardan solo en este dispositivo'));
 }
 function openBillList(){
   openSheet(h('h3',null,'Gastos fijos',xbtn()),db.bills.map(b=>{const a=billAmt(b,curYm());return h('button',{class:'row',onclick:()=>openBillForm(b.id)},h('span',{class:'ico'},b.icon),h('span',{class:'t',style:'text-align:left'},h('div',{class:'n'},b.name),h('div',{class:'s'},EVERY[b.every]+(b.variable?' · importe variable':'')+' · día '+b.day)),h('span',{class:'v'},a!=null?money(a):'—'))}),h('button',{class:'btn block',onclick:()=>openBillForm()},'+ Nuevo gasto fijo'));
@@ -306,7 +306,7 @@ function swipeable(row){
   row.addEventListener('click',e=>{if(row._swiped){e.stopPropagation();e.preventDefault()}},true);
   return row}
 function moveBill(id,d){const i=db.bills.findIndex(b=>b.id===id),j=i+d;if(i<0||j<0||j>=db.bills.length)return;[db.bills[i],db.bills[j]]=[db.bills[j],db.bills[i]];save();render()}
-function delBill(id){const b=db.bills.find(v=>v.id===id);if(!b)return;ask('Se borrará "'+b.name+'" de todos los meses, con su historial de pagos. No se puede deshacer.',()=>{db.bills=db.bills.filter(v=>v.id!==id);for(const k of Object.keys(db.months))delete db.months[k][id];done('Gasto fijo borrado')})}
+function delBill(id){const b=db.bills.find(v=>v.id===id);if(!b)return;openSheet(h('h3',null,'¿Borrar "'+b.name+'"?',xbtn()),h('p',null,'Se quitará de todos los meses, con su historial de pagos. No se puede deshacer.'),h('button',{class:'btn danger block',onclick:()=>{db.bills=db.bills.filter(v=>v.id!==id);for(const k of Object.keys(db.months))delete db.months[k][id];done('Gasto fijo borrado')}},'Sí, borrar'),h('button',{class:'btn ghost block',onclick:()=>{closeSheet();render()}},'No, conservar'))}
 function ymPrev(ym){const i=mIdx(ym)-1;return ymOf(Math.floor(i/12),i%12)}
 /* ajustes */
 async function sha(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('casa|'+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let x=5381;for(const c of 'casa|'+s)x=((x<<5)+x+c.charCodeAt(0))|0;return 'h'+x}}
