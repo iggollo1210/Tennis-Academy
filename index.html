@@ -173,7 +173,12 @@ textarea{min-height:90px;resize:vertical;font-size:13px}
 <div class="scrim" id="scrim" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" hidden></div>
 
-<script>
+<script src="shared/vendor/supabase.js"></script>
+<script type="module">
+import {SPEC,toRows,fromRows,fromLocal,emptyDb,mkey,shift,feeFor as _feeFor,setFee as _setFee,inMonth as _inMonth,isPaid as _isPaid,addToMonth as _addToMonth,togglePaid as _togglePaid,removeStudent,removeFromMonth,totals as _totals} from './data/cobros.js';
+import {newId} from './data/common.js';
+import {createStore,friendlyError} from './shared/store.js';
+import {startWithAuth,showBusy,hideBusy,confirmDialog,showFatal,signOut,currentEmail} from './shared/auth-ui.js';
 (function(){
 const KEY='cobros-tenis-v1';
 const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -182,41 +187,50 @@ const ICON={
   check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>'
 };
-let db={v:2,students:[],fees:{},paid:{},members:{},lastBackup:null};
+let db=emptyDb();
 let view='month';let addPaid=true;let sport='all';
 let month=mkey(new Date());
 let filter='all', query='';
-let saveFailed=false;
+let store=null,userEmail='';
 
-function mkey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
-function shift(k,n){const [y,m]=k.split('-').map(Number);return mkey(new Date(y,m-1+n,1))}
 function label(k){const [y,m]=k.split('-').map(Number);const s=MESES[m-1];return s.charAt(0).toUpperCase()+s.slice(1)+' '+y}
-function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function norm(s){return (s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim()}
 function num(s){const n=parseFloat(String(s).replace(',','.').replace(/[^\d.\-]/g,''));return isFinite(n)&&n>=0?Math.round(n*100)/100:null}
 function h(tag,attrs,...kids){const e=document.createElement(tag);for(const [k,v] of Object.entries(attrs||{})){if(k==='class')e.className=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(v===true)e.setAttribute(k,'');else if(v!==false&&v!=null)e.setAttribute(k,v)}for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c instanceof Node?c:document.createTextNode(String(c)))}return e}
 const $=s=>document.querySelector(s);
 
-/* Datos */
-function load(){try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);if(o&&Array.isArray(o.students)){db={v:2,students:o.students,fees:o.fees||{},paid:o.paid||{},members:o.members||null,lastBackup:o.lastBackup||null}}}}catch(e){}migrate()}
-function migrate(){if(db.members)return;db.members={};const cur=mkey(new Date());for(const s of db.students){let m=s.start||cur;while(m<=cur&&(!s.end||m<s.end)){(db.members[m]=db.members[m]||{})[s.id]=1;m=shift(m,1)}}save()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(db));saveFailed=false}catch(e){saveFailed=true}}
-function inMonth(id,m){return !!(db.members[m]&&db.members[m][id])}
-function feeFor(id,m){let best=null;for(const k in db.fees){if(k<=m&&db.fees[k][id]!==undefined&&(best===null||k>best))best=k}return best===null?0:db.fees[best][id]}
-function isPaid(id,m){return !!(db.paid[m]&&db.paid[m][id])}
-function setFee(id,m,fee,forward){
-  const old=feeFor(id,shift(m,1));
-  (db.fees[m]=db.fees[m]||{})[id]=fee;
-  if(forward){for(const k in db.fees){if(k>m&&db.fees[k][id]!==undefined)delete db.fees[k][id]}}
-  else if(feeFor(id,shift(m,1))!==old){const n=shift(m,1);(db.fees[n]=db.fees[n]||{})[id]=old}
+/* Datos: Supabase es la fuente de verdad. Nada se da por guardado hasta que el servidor lo confirma. */
+async function persist(){
+  showBusy('Guardando…');
+  try{await store.commit(db);return true}
+  catch(e){console.error(e);db=store.revert();closeSheet();render();toast('No se pudo guardar. '+friendlyError(e)+' No se ha cambiado nada.');return false}
+  finally{hideBusy()}
 }
-function addToMonth(id,paid){(db.members[month]=db.members[month]||{})[id]=1;if(paid)(db.paid[month]=db.paid[month]||{})[id]=1;save()}
+const inMonth=(id,m)=>_inMonth(db,id,m);
+const feeFor=(id,m)=>_feeFor(db,id,m);
+const isPaid=(id,m)=>_isPaid(db,id,m);
+const setFee=(id,m,fee,fwd)=>_setFee(db,id,m,fee,fwd);
+const addToMonth=(id,paid)=>_addToMonth(db,id,month,paid);
+function readLocal(){try{const raw=localStorage.getItem(KEY);return raw?JSON.parse(raw):null}catch(e){return null}}
+async function importLocal(){
+  const o=readLocal();if(!o){toast('No hay datos antiguos en este móvil.');return false}
+  let r;try{r=fromLocal(o)}catch(e){toast(e.message);return false}
+  const keep=db;db=r.db;
+  if(await persist()){try{localStorage.setItem(KEY+'-imported',new Date().toISOString())}catch(e){}render();toast(db.students.length+' alumnos importados.'+(r.warnings.length?' '+r.warnings.length+' aviso(s).':''));return true}
+  return false;
+}
+async function maybeOfferLocal(){
+  let seen=null;try{seen=localStorage.getItem(KEY+'-imported')}catch(e){}
+  const o=readLocal();
+  if(!o||seen||db.students.length||!Array.isArray(o.students)||!o.students.length)return;
+  if(await confirmDialog({title:'Datos encontrados en este móvil',text:'Hay '+o.students.length+' alumnos guardados en este teléfono. ¿Los importo a tu cuenta? No se borra nada del móvil.',yes:'Importar',no:'Ahora no'}))await importLocal();
+}
 const SPN={tenis:'Tenis',padel:'Pádel'};
 function hasSport(s,sp){return sp==='all'||(s.sports||[]).includes(sp)}
 function badges(s){return (s.sports||[]).map(k=>h('span',{class:'sp '+k},SPN[k]))}
 function byName(a,b){return a.name.localeCompare(b.name,'es')}
 function monthStudents(m){return db.students.filter(s=>inMonth(s.id,m)&&hasSport(s,sport)).sort(byName)}
-function totals(m){let t=0,c=0,np=0,n=0;for(const s of monthStudents(m)){const f=feeFor(s.id,m);t+=f;n++;if(isPaid(s.id,m)){c+=f;np++}}return{total:t,paid:c,pend:t-c,n,np}}
+const totals=m=>_totals(db,m,monthStudents(m));
 
 /* Vista */
 function setView(v){view=v;query='';$('#q').value='';render()}
@@ -289,20 +303,18 @@ function renderAll(){
     const ed=h('button',{class:'edit','aria-label':'Editar '+s.name,onclick:()=>openStudent(s.id)});ed.innerHTML=ICON.edit;
     const inM=inMonth(s.id,month);
     list.append(h('div',{class:'row'},
-      h('button',{class:'main','aria-label':inM?s.name+', ya está en el mes':'Añadir a '+label(month)+' a '+s.name,onclick:()=>{
+      h('button',{class:'main','aria-label':inM?s.name+', ya está en el mes':'Añadir a '+label(month)+' a '+s.name,onclick:async()=>{
         if(inM){toast(s.name+' ya está en '+label(month));return}
-        addToMonth(s.id,addPaid);render();toast(s.name+' añadido a '+label(month)+(addPaid?' (pagado)':' (pendiente)'));
+        addToMonth(s.id,addPaid);if(await persist()){render();toast(s.name+' añadido a '+label(month)+(addPaid?' (pagado)':' (pendiente)'))}
       }},
         h('span',{class:'txt'},h('div',{class:'n'},h('span',{class:'nm'},s.name),badges(s)),h('div',{class:'s',style:'color:var(--muted)'},'Cuota '+eur.format(feeFor(s.id,month))+(s.phone?' · '+s.phone:''))),
         h('span',{class:'tag'+(inM?'':' add')},inM?'✓ En '+label(month).split(' ')[0].toLowerCase():'+ Añadir')),
       ed));
   }
 }
-function toggle(id){
-  const m=db.paid[month]=db.paid[month]||{};
-  if(m[id])delete m[id];else m[id]=1;
-  save();render();
-  if(saveFailed)toast('No se pudo guardar en este navegador. Haz una copia de seguridad ya.');
+async function toggle(id){
+  _togglePaid(db,id,month);
+  if(await persist())render();
 }
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
 
@@ -325,7 +337,7 @@ function openPicker(){
     if(!db.students.length)list.append(h('div',{class:'empty'},h('p',null,'Todavía no hay alumnos guardados. Crea el primero abajo.')));
     else if(!items.length)list.append(h('div',{class:'empty'},h('p',null,q?'Ningún alumno guardado coincide con «'+inp.value+'». Puedes crearlo abajo.':'Todos tus alumnos ya están en este mes.')));
     for(const s of items){
-      list.append(h('button',{class:'prow',onclick:()=>{addToMonth(s.id,addPaid);fill();render();toast(s.name+' añadido a '+label(month)+(addPaid?' (pagado)':' (pendiente)'))}},
+      list.append(h('button',{class:'prow',onclick:async()=>{addToMonth(s.id,addPaid);if(!(await persist()))return;fill();render();toast(s.name+' añadido a '+label(month)+(addPaid?' (pagado)':' (pendiente)'))}},
         h('span',{class:'txt'},h('div',{class:'n'},h('span',{class:'nm'},s.name),badges(s)),h('div',{class:'s'},s.phone||'Sin teléfono')),
         h('span',{class:'amt'},eur.format(feeFor(s.id,month)))));
     }
@@ -362,26 +374,23 @@ function openStudent(id){
     msg
   ];
   const acts=h('div',{class:'acts'});
-  acts.append(h('button',{class:'btn block',onclick:()=>{
+  acts.append(h('button',{class:'btn block',onclick:async()=>{
     const name=$('#fName').value.trim(),f=num($('#fFee').value),phone=$('#fPhone').value.trim();
     if(!name){msg.textContent='Escribe el nombre del alumno.';return}
     if(!sel.length){msg.textContent='Elige tenis, pádel o los dos.';return}
     if(f===null){msg.textContent='Escribe una cuota válida, por ejemplo 45 o 37,50.';return}
     if(s){s.name=name;s.phone=phone;s.sports=sel;setFee(s.id,month,f,fwd.checked)}
-    else{const n={id:uid(),name,phone,sports:sel,start:month};db.students.push(n);setFee(n.id,month,f,true);if(addM.checked)addToMonth(n.id,paidC.checked)}
-    save();closeSheet();render();toast(s?'Cambios guardados':'Alumno guardado');
+    else{const n={id:newId(),name,phone,sports:sel,start:month};db.students.push(n);setFee(n.id,month,f,true);if(addM.checked)addToMonth(n.id,paidC.checked)}
+    if(await persist()){closeSheet();render();toast(s?'Cambios guardados':'Alumno guardado')}
   }},s?'Guardar cambios':'Guardar alumno'));
   if(s){
     const swap=(txt,label,danger,fn)=>{acts.replaceChildren(h('div',{class:'hint'},txt),h('button',{class:'btn'+(danger?' danger':'')+' block',onclick:fn},label),h('button',{class:'btn ghost block',onclick:()=>openStudent(id)},'Cancelar'))};
     if(inMonth(s.id,month)){
-      acts.append(h('button',{class:'btn danger block',onclick:()=>swap(s.name+' dejará de aparecer en '+label(month)+' y se borra su pago de ese mes. Seguirá guardado en tu lista de alumnos.','Sí, quitar de este mes',false,()=>{delete db.members[month][s.id];if(db.paid[month])delete db.paid[month][s.id];save();closeSheet();render();toast('Quitado de '+label(month))})},'Quitar de '+label(month)));
+      acts.append(h('button',{class:'btn danger block',onclick:()=>swap(s.name+' dejará de aparecer en '+label(month)+' y se borra su pago de ese mes. Seguirá guardado en tu lista de alumnos.','Sí, quitar de este mes',false,async()=>{removeFromMonth(db,s.id,month);if(await persist()){closeSheet();render();toast('Quitado de '+label(month))}})},'Quitar de '+label(month)));
     }
-    acts.append(h('button',{class:'btn danger block',onclick:()=>swap('Se borrará de la lista y se perderán todos sus pagos de todos los meses. No se puede deshacer.','Sí, eliminar para siempre',true,()=>{
-      db.students=db.students.filter(x=>x.id!==s.id);
-      for(const k in db.fees)delete db.fees[k][s.id];
-      for(const k in db.paid)delete db.paid[k][s.id];
-      for(const k in db.members)delete db.members[k][s.id];
-      save();closeSheet();render();toast('Alumno eliminado');
+    acts.append(h('button',{class:'btn danger block',onclick:()=>swap('Se borrará de la lista y se perderán todos sus pagos de todos los meses. No se puede deshacer.','Sí, eliminar para siempre',true,async()=>{
+      removeStudent(db,s.id);
+      if(await persist()){closeSheet();render();toast('Alumno eliminado')}
     })},'Eliminar alumno y todo su historial'));
   }
   openSheet(...body,acts);
@@ -391,12 +400,11 @@ function openStudent(id){
 function ymd(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function snapshot(){return JSON.stringify(db,null,1)}
 
-function applyImport(text,msg){
-  let o;try{o=JSON.parse(text)}catch(e){msg.className='msg err';msg.textContent='Ese texto no es una copia válida.';return false}
-  if(!o||!Array.isArray(o.students)||typeof (o.fees||{})!=='object'){msg.className='msg err';msg.textContent='Ese archivo no parece una copia de Cobros Tenis.';return false}
-  const clean=o.students.filter(s=>s&&typeof s.id==='string'&&typeof s.name==='string').map(s=>({id:s.id,name:s.name,phone:s.phone||'',sports:Array.isArray(s.sports)?s.sports.filter(x=>x==='tenis'||x==='padel'):[],start:s.start||month,end:s.end||null}));
-  db={v:2,students:clean,fees:o.fees||{},paid:o.paid||{},members:o.members||null,lastBackup:db.lastBackup};
-  migrate();save();return true;
+async function applyImport(text,msg){
+  let o,r;try{o=JSON.parse(text)}catch(e){msg.className='msg err';msg.textContent='Ese texto no es una copia válida.';return false}
+  try{r=fromLocal(o)}catch(e){msg.className='msg err';msg.textContent='Ese archivo no parece una copia de Cobros Tenis.';return false}
+  r.db.lastBackup=db.lastBackup;db=r.db;
+  const ok=await persist();if(ok&&r.warnings.length)toast(r.warnings[0]);return ok;
 }
 
 function openMenu(){
@@ -414,7 +422,7 @@ function openMenu(){
     const box=$('#restoreBox');
     box.replaceChildren(
       h('div',{class:'warn'},'Restaurar '+label+' sustituirá todos los datos actuales de esta app.'),
-      h('button',{class:'btn block',onclick:()=>{if(applyImport(getText(),rmsg)){closeSheet();render();toast('Copia restaurada')}else{box.replaceChildren()}}},'Sí, restaurar'),
+      h('button',{class:'btn block',onclick:async()=>{if(await applyImport(getText(),rmsg)){closeSheet();render();toast('Copia restaurada')}else{box.replaceChildren()}}},'Sí, restaurar'),
       h('button',{class:'btn ghost block',onclick:()=>box.replaceChildren()},'Cancelar'));
   }
   file.addEventListener('change',()=>{
@@ -429,19 +437,19 @@ function openMenu(){
     h('div',{class:'hint'},'Pon la misma cuota a todos los alumnos que están en '+label(month)+'.'),
     field('bFee','Cuota (€)',{type:'text',inputmode:'decimal',placeholder:'Ej. 50'}),
     h('label',{class:'chk'},fwd,'Aplicar también a los meses siguientes'),
-    h('button',{class:'btn ghost block',onclick:()=>{
+    h('button',{class:'btn ghost block',onclick:async()=>{
       const f=num($('#bFee').value);
       if(f===null){mmsg.className='msg err';mmsg.textContent='Escribe una cuota válida.';return}
       const st=monthStudents(month);
       if(!st.length){mmsg.className='msg err';mmsg.textContent='No hay alumnos este mes.';return}
-      st.forEach(s=>setFee(s.id,month,f,fwd.checked));save();render();
+      st.forEach(s=>setFee(s.id,month,f,fwd.checked));if(!(await persist()))return;render();
       mmsg.className='msg ok';mmsg.textContent='Cuota de '+eur.format(f)+' aplicada a '+st.length+' alumnos.';
     }},'Aplicar a todos'),
     mmsg,
     h('hr'),
     h('h3',null,'Copia de seguridad'),
     due?h('div',{class:'warn'},db.lastBackup?'Hace más de un mes de tu última copia. Haz una nueva.':'Haz tu primera copia para no perder los datos.'):null,
-    h('div',{class:'hint'},'Tus datos se guardan solo en este navegador de este teléfono. Si borras los datos de Safari o cambias de móvil, se pierden. Guarda una copia de vez en cuando en Archivos o mándatela por correo.'),
+    h('div',{class:'hint'},'Tus datos se guardan en tu cuenta (Supabase) y los ves igual desde cualquier dispositivo. Esta copia en archivo es un respaldo extra; guárdala de vez en cuando.'),
     h('div',{class:'hint'},last),
     h('div',{class:'acts'},
       h('button',{class:'btn block',onclick:async()=>{
@@ -451,11 +459,11 @@ function openMenu(){
           const file=new File([snapshot()],fn,{type:'application/json'});
           if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Copia Cobros Tenis'})}
           else{const u=URL.createObjectURL(new Blob([snapshot()],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download=fn;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
-          db.lastBackup=new Date().toISOString();save();render();bmsg.className='msg ok';bmsg.textContent='Copia lista. Si ves el menú de compartir, elige «Guardar en Archivos».';
+          db.lastBackup=new Date().toISOString();await persist();render();bmsg.className='msg ok';bmsg.textContent='Copia lista. Si ves el menú de compartir, elige «Guardar en Archivos».';
         }catch(e){if(e&&e.name==='AbortError'){bmsg.textContent='Cancelaste el guardado.'}else{bmsg.className='msg err';bmsg.textContent='No se pudo guardar el archivo. Prueba con «Copiar texto».'}}
       }},'Guardar copia en un archivo'),
       h('button',{class:'btn ghost block',onclick:async()=>{
-        try{await navigator.clipboard.writeText(snapshot());db.lastBackup=new Date().toISOString();save();render();bmsg.className='msg ok';bmsg.textContent='Texto copiado. Pégalo en Notas o en un correo.'}
+        try{await navigator.clipboard.writeText(snapshot());db.lastBackup=new Date().toISOString();await persist();render();bmsg.className='msg ok';bmsg.textContent='Texto copiado. Pégalo en Notas o en un correo.'}
         catch(e){bmsg.className='msg err';bmsg.textContent='No se pudo copiar. Usa «Guardar copia en un archivo».'}
       }},'Copiar texto de la copia'),
       bmsg),
@@ -466,7 +474,12 @@ function openMenu(){
       paste,pasteGo,file,
       h('div',{id:'restoreBox',class:'acts'}),
       rmsg),
-    h('hr'),h('div',{class:'hint',style:'text-align:center'},'IG Tennis · versión 5')
+    h('hr'),
+    h('h3',null,'Cuenta'),
+    h('div',{class:'hint'},'Sesión iniciada como '+userEmail),
+    readLocal()?h('button',{class:'btn ghost block',onclick:async()=>{if(await confirmDialog({title:'Importar datos del móvil',text:'Se sustituirán los datos actuales de tu cuenta por los que hay guardados en este teléfono. No se borra nada del móvil.',yes:'Importar',no:'Cancelar'}))await importLocal()}},'Importar datos antiguos de este móvil'):null,
+    h('button',{class:'btn ghost block',onclick:signOut},'Cerrar sesión'),
+    h('div',{class:'hint',style:'text-align:center'},'IG Tennis · versión 6 (nube)')
   );
 }
 
@@ -482,7 +495,13 @@ $('#menuBtn').onclick=openMenu;
 $('#scrim').addEventListener('click',e=>{if(e.target.id==='scrim')closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#scrim').hidden)closeSheet()});
 
-load();render();if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__rl){window.__rl=1;location.reload()}})}
+async function boot(){
+  showBusy('Cargando…',true);
+  try{db=await store.load();userEmail=await currentEmail();hideBusy();render();await maybeOfferLocal()}
+  catch(e){console.error(e);showFatal(friendlyError(e),boot)}
+}
+startWithAuth({appName:'IG Tennis',onReady:async c=>{store=createStore({client:c,spec:SPEC,fromRows,toRows});await boot()}});
+if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__rl){window.__rl=1;location.reload()}})}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 })();
 </script>

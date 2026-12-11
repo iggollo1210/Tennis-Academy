@@ -1,0 +1,11 @@
+{
+  "name": "tennis-academy-apps",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "test:e2e": "node tests/e2e/run.cjs"
+  },
+  "engines": { "node": ">=22" },
+  "devDependencies": { "@electric-sql/pglite": "0.2.17" }
+}
