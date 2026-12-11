@@ -30,14 +30,14 @@ function load(file, scope, store) {
 const run = (h, ev) => new Promise((res) => { let p; h({ ...ev, waitUntil: (x) => (p = x), respondWith: (x) => (p = x) }); Promise.resolve(p).then(res); });
 
 test('actualizar una app NO borra las cachés de las otras', async () => {
-  const store = { 'cobros-v5': new Map(), 'horas-v2': new Map(), 'casa-v8': new Map(), 'cobros-v6': new Map(), 'horas-v3': new Map(), 'casa-v9': new Map(), 'otra-cosa': new Map() };
+  const store = { 'cobros-v5': new Map(), 'horas-v2': new Map(), 'casa-v8': new Map(), 'cobros-v7': new Map(), 'horas-v4': new Map(), 'casa-v10': new Map(), 'otra-cosa': new Map() };
   for (const [name, [file, scope]] of Object.entries(APPS)) await run(load(file, scope, store).handlers.activate, {});
-  assert.deepEqual(Object.keys(store).sort(), ['casa-v9', 'cobros-v6', 'horas-v3', 'otra-cosa']);
+  assert.deepEqual(Object.keys(store).sort(), ['casa-v10', 'cobros-v7', 'horas-v4', 'otra-cosa']);
 });
 test('activar solo borra versiones antiguas del propio prefijo', async () => {
-  const store = { 'horas-v1': new Map(), 'horas-v3': new Map(), 'casa-v1': new Map() };
+  const store = { 'horas-v1': new Map(), 'horas-v4': new Map(), 'casa-v1': new Map() };
   await run(load('horas/sw.js', BASE + 'horas/', store).handlers.activate, {});
-  assert.deepEqual(Object.keys(store).sort(), ['casa-v1', 'horas-v3']);
+  assert.deepEqual(Object.keys(store).sort(), ['casa-v1', 'horas-v4']);
 });
 test('no intercepta Supabase ni recursos de otras apps', async () => {
   const sw = load('horas/sw.js', BASE + 'horas/', {});
@@ -57,7 +57,7 @@ test('la app raíz no intercepta /horas/ ni /finanzas/', () => {
 test('sin conexión: navegación → index.html en caché; otros recursos → error (nunca index.html)', async () => {
   const store = {};
   const sw = load('horas/sw.js', BASE + 'horas/', store);
-  store['horas-v3'] = new Map([[BASE + 'horas/index.html', { page: true }]]);
+  store['horas-v4'] = new Map([[BASE + 'horas/index.html', { page: true }]]);
   const nav = await run(sw.handlers.fetch, { request: { url: BASE + 'horas/', method: 'GET', mode: 'navigate' } });
   assert.deepEqual(nav, { page: true });
   const js = await run(sw.handlers.fetch, { request: { url: BASE + 'horas/data.json', method: 'GET', mode: 'cors' } });
@@ -68,6 +68,6 @@ test('solo guarda respuestas correctas del mismo dominio y no métodos distintos
   const sw = load('finanzas/sw.js', BASE + 'finanzas/', store);
   sw.setFetch(async () => ({ ok: false, type: 'basic', clone() { return this; } }));
   await run(sw.handlers.fetch, { request: { url: BASE + 'finanzas/index.html', method: 'GET', mode: 'navigate' } });
-  assert.equal([...(store['casa-v9'] || [])].length, 0);
+  assert.equal([...(store['casa-v10'] || [])].length, 0);
   let r = false; sw.handlers.fetch({ request: { url: BASE + 'finanzas/index.html', method: 'POST' }, respondWith: () => (r = true) }); assert.equal(r, false);
 });
