@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Instalar «Gastos de casa»</title>
+<style>
+:root{--ac:#0E6B5C;--bg:#F3F6F3;--fg:#1d2a27;--mut:#5d6b67;--line:#dbe3df;--err:#B3261E}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:0 0 8px;display:flex;gap:10px;align-items:center}
+.n{width:28px;height:28px;border-radius:50%;background:var(--ac);color:#fff;display:inline-grid;place-items:center;font-size:15px;flex:none}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+.mut{color:var(--mut);font-size:14px}
+a.btn,button{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:12px;border:0;background:var(--ac);color:#fff;font-family:inherit;font-weight:600;font-size:16px;text-decoration:none;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+input{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font:16px ui-monospace,monospace;margin:6px 0 10px;background:var(--bg)}
+label{font-weight:600;font-size:14px}
+ol{padding-left:20px;margin:6px 0}li{margin:4px 0}
+#log{font-size:14px;margin-top:12px}#log div{margin:3px 0}#log .e{color:var(--err);font-weight:600}
+.ok{background:#E6F4EA;border-color:#B7DFC1}
+.big{font-size:18px;font-weight:700;word-break:break-all}
+code{background:var(--bg);padding:1px 5px;border-radius:6px}
+</style>
+</head>
+<body>
+<main>
+<h1>🏠 Instalar «Gastos de casa»</h1>
+<p class="mut">Este instalador crea tu propia copia de la app en tu cuenta de GitHub (gratis) y te da un enlace para ponerla en el móvil.
+Tus gastos se guardan <b>solo en tu móvil</b>: no hay cuentas, ni contraseñas, ni nadie más puede verlos.</p>
+
+<div class="card">
+<h2><span class="n">1</span> Cuenta de GitHub</h2>
+<p>Si no tienes, créala gratis en github.com (botón <b>Sign up</b>) y vuelve aquí. Si ya tienes, inicia sesión en github.com en este mismo navegador.</p>
+</div>
+
+<div class="card">
+<h2><span class="n">2</span> Crear una llave de un solo uso</h2>
+<p>El instalador necesita permiso para crear la app en tu cuenta.</p>
+<ol>
+<li>Pulsa el botón de abajo (se abre GitHub en otra pestaña).</li>
+<li>En <b>Expiration</b> elige <b>7 days</b>.</li>
+<li>Deja marcada la casilla <b>public_repo</b> (ya viene marcada).</li>
+<li>Baja del todo y pulsa <b>Generate token</b>.</li>
+<li>Copia el código que empieza por <code>ghp_</code> y pégalo aquí abajo.</li>
+</ol>
+<p><a class="btn" href="https://github.com/settings/tokens/new?scopes=public_repo&description=Instalar%20Gastos%20de%20casa" target="_blank" rel="noopener">Crear la llave en GitHub</a></p>
+<label for="tok">Pega aquí la llave</label>
+<input id="tok" type="password" autocomplete="off" spellcheck="false" placeholder="ghp_...">
+<p class="mut">La llave solo se usa en esta página para hablar con GitHub. No se guarda ni se envía a ningún otro sitio.</p>
+</div>
+
+<div class="card">
+<h2><span class="n">3</span> Instalar</h2>
+<label for="repo">Nombre de la app en tu GitHub</label>
+<input id="repo" value="gastos" autocomplete="off" spellcheck="false">
+<button id="go">Instalar ahora</button>
+<div id="log"></div>
+</div>
+
+<div class="card ok" id="fin" hidden>
+<h2>✅ ¡Listo!</h2>
+<p>Tu app está en:</p>
+<p class="big"><a id="url" target="_blank" rel="noopener"></a></p>
+<p class="mut" id="espera">GitHub tarda 1–2 minutos en publicarla la primera vez. Si al abrir el enlace sale «404», espera un poco y recarga.</p>
+<p><b>Ahora, en el móvil</b> (mándate el enlace por WhatsApp o email):</p>
+<ul>
+<li><b>iPhone:</b> ábrelo en <b>Safari</b> → botón Compartir (cuadrado con flecha) → <b>Añadir a pantalla de inicio</b>.</li>
+<li><b>Android:</b> ábrelo en <b>Chrome</b> → menú ⋮ → <b>Instalar aplicación</b> (o «Añadir a pantalla de inicio»).</li>
+</ul>
+<p><b>Último paso (seguridad):</b> borra la llave, ya no hace falta:
+<a href="https://github.com/settings/tokens" target="_blank" rel="noopener">abrir mis llaves de GitHub</a> → <b>Delete</b>.</p>
+<p class="mut">Consejo: dentro de la app, en <b>Más → Copias de seguridad</b>, guarda una copia de vez en cuando. Si borras los datos del navegador o cambias de móvil, la copia es la única forma de recuperarlos.</p>
+</div>
+</main>
+<script>
+const FILES = __FILES__;
+const API = 'https://api.github.com';
+const $ = (s) => document.querySelector(s);
+const log = (t, err) => { const d = document.createElement('div'); d.textContent = (err ? '✗ ' : '✓ ') + t; if (err) d.className = 'e'; $('#log').append(d); };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let TOKEN = '';
+async function gh(method, path, body, okCodes = []) {
+  const r = await fetch(API + path, {
+    method,
+    headers: { Authorization: 'Bearer ' + TOKEN, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(body ? { 'Content-Type': 'application/json' } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  let data = null; try { data = await r.json(); } catch (e) {}
+  if (!r.ok && !okCodes.includes(r.status)) { const e = new Error((data && data.message) || ('Error ' + r.status)); e.status = r.status; throw e; }
+  return { status: r.status, data };
+}
+async function getRef(o, n, tries = 10) {
+  for (let i = 0; i < tries; i++) {
+    const r = await gh('GET', `/repos/${o}/${n}/git/ref/heads/main`, null, [404, 409]);
+    if (r.status === 200) return r.data.object.sha;
+    await sleep(1500);
+  }
+  return null;
+}
+async function install() {
+  $('#log').replaceChildren(); $('#fin').hidden = true;
+  TOKEN = $('#tok').value.trim();
+  const name = $('#repo').value.trim();
+  if (!/^(ghp_|github_pat_)[A-Za-z0-9_]{20,}$/.test(TOKEN)) { log('La llave no parece correcta. Debe empezar por ghp_ (paso 2).', true); return; }
+  if (!/^[A-Za-z0-9._-]{1,90}$/.test(name)) { log('El nombre solo puede tener letras sin acentos, números, guiones y puntos (sin espacios).', true); return; }
+  $('#go').disabled = true;
+  try {
+    const me = (await gh('GET', '/user')).data.login; log('Conectado como ' + me);
+    let created = await gh('POST', '/user/repos', { name, description: 'Gastos de casa (app personal)', private: false, auto_init: true, has_issues: false, has_wiki: false }, [422]);
+    if (created.status === 422) {
+      const ex = await gh('GET', `/repos/${me}/${name}`, null, [404]);
+      if (ex.status === 404) throw new Error('GitHub no deja usar ese nombre. Prueba con otro.');
+      if (!confirm('Ya tienes algo llamado «' + name + '» en GitHub.\n\n¿Actualizar la app ahí? (Si ese repositorio es de otra cosa, pulsa Cancelar y elige otro nombre.)')) { log('Cancelado. Elige otro nombre.', true); return; }
+      log('Actualizando «' + name + '»');
+    } else log('Creado el repositorio «' + name + '»');
+    let base = await getRef(me, name);
+    if (!base) {
+      await gh('PUT', `/repos/${me}/${name}/contents/README.md`, { message: 'Inicio', content: btoa('# Gastos de casa\n') });
+      base = await getRef(me, name);
+      if (!base) throw new Error('GitHub no ha preparado el repositorio. Espera un minuto y vuelve a pulsar Instalar.');
+    }
+    const baseTree = (await gh('GET', `/repos/${me}/${name}/git/commits/${base}`)).data.tree.sha;
+    const tree = [];
+    for (const [path, b64] of Object.entries(FILES)) {
+      const blob = (await gh('POST', `/repos/${me}/${name}/git/blobs`, { content: b64, encoding: 'base64' })).data.sha;
+      tree.push({ path, mode: '100644', type: 'blob', sha: blob });
+    }
+    log('Archivos subidos (' + tree.length + ')');
+    const t = (await gh('POST', `/repos/${me}/${name}/git/trees`, { base_tree: baseTree, tree })).data.sha;
+    const c = (await gh('POST', `/repos/${me}/${name}/git/commits`, { message: 'Instalar Gastos de casa __VERSION__', tree: t, parents: [base] })).data.sha;
+    await gh('PATCH', `/repos/${me}/${name}/git/refs/heads/main`, { sha: c });
+    log('App guardada en tu GitHub');
+    let pagesOk = true;
+    try {
+      const p = await gh('POST', `/repos/${me}/${name}/pages`, { source: { branch: 'main', path: '/' } }, [409]);
+      log(p.status === 409 ? 'La publicación ya estaba activada' : 'Publicación activada');
+    } catch (e) {
+      pagesOk = false;
+      log('No he podido activar la publicación automáticamente (' + e.message + ').', true);
+      log('Hazlo a mano: en github.com abre tu repositorio «' + name + '» → Settings → Pages → Branch: main → Save.', true);
+    }
+    const url = `https://${me.toLowerCase()}.github.io/${name}/`;
+    $('#url').href = url; $('#url').textContent = url; $('#fin').hidden = false;
+    $('#fin').scrollIntoView({ behavior: 'smooth' });
+    if (pagesOk) {
+      for (let i = 0; i < 40; i++) {
+        await sleep(6000);
+        const s = await gh('GET', `/repos/${me}/${name}/pages`, null, [404]).catch(() => null);
+        if (s && s.data && s.data.status === 'built') { $('#espera').textContent = 'Ya está publicada: puedes abrir el enlace.'; log('Publicada'); break; }
+      }
+    }
+  } catch (e) {
+    if (e.status === 401) log('GitHub no acepta la llave. Crea una nueva (paso 2) y pégala otra vez.', true);
+    else if (e.status === 403) log('La llave no tiene permiso. Al crearla, deja marcada la casilla public_repo.', true);
+    else log('Algo ha fallado: ' + e.message + '. Puedes volver a pulsar Instalar; no se pierde nada.', true);
+  } finally {
+    $('#go').disabled = false; TOKEN = '';
+  }
+}
+$('#go').addEventListener('click', install);
+</script>
+</body>
+</html>
