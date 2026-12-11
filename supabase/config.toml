@@ -1,0 +1,7 @@
+# Solo se usa si trabajas con la CLI de Supabase en local (opcional).
+# En el proyecto alojado, desactiva el registro en:
+# Authentication > Sign In / Providers > "Allow new users to sign up" = OFF
+project_id = "tennis-academy"
+
+[auth]
+enable_signup = false
