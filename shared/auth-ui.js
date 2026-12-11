@@ -1,6 +1,10 @@
 // Pantalla de acceso, aviso sin conexión, "Guardando…" y errores. Usa los colores de cada app.
 import { isConfigured } from './config.js';
 import { getClient } from './supabase-client.js';
+import { createBiometric } from './biometric-lock.js';
+
+const bio = createBiometric();
+const HIDE_MS = 60000;
 
 const css = `
 .sbx{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--bg,#fff);color:var(--fg,#111);font:16px/1.4 system-ui,-apple-system,sans-serif}
@@ -78,6 +82,8 @@ export async function startWithAuth({ appName, onReady, onSignedOut }) {
   if (!isConfigured() || !client) { showConfigPending(appName); return; }
   const { data } = await client.auth.getSession();
   if (!data.session) await loginScreen(appName, client);
+  else if (bio.enabled()) await faceLock(appName);
+  watchBackground(appName);
   client.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') { if (onSignedOut) onSignedOut(); location.reload(); } });
   await onReady(client);
 }
@@ -113,4 +119,48 @@ export async function currentEmail() {
   const c = getClient(); if (!c) return '';
   const { data } = await c.auth.getSession();
   return (data.session && data.session.user && data.session.user.email) || '';
+}
+
+// ---- Face ID ----
+let lockEl = null;
+function faceLock(appName) {
+  if (lockEl) return lockEl.promise;
+  init();
+  let resolve; const promise = new Promise((r) => (resolve = r));
+  const msg = el('div', { class: 'err', role: 'alert' });
+  const go = async () => {
+    msg.textContent = '';
+    if (await bio.unlock()) { lockEl.remove(); lockEl = null; resolve(); } else msg.textContent = 'No se pudo verificar. Inténtalo de nuevo.';
+  };
+  lockEl = el('div', { class: 'sbx', role: 'dialog', 'aria-modal': 'true' }, el('div', { class: 'box' },
+    el('h1', {}, appName), el('p', {}, 'Bloqueado. Usa Face ID para entrar.'),
+    el('button', { onclick: go }, 'Desbloquear con Face ID'), msg,
+    el('button', { class: 'link', onclick: signOut }, 'Entrar con contraseña (cerrar sesión)')));
+  lockEl.promise = promise; document.body.append(lockEl);
+  setTimeout(go, 150); // en iOS puede exigir un toque: queda el botón
+  return promise;
+}
+let hiddenAt = 0, watching = false;
+function watchBackground(appName) {
+  if (watching) return; watching = true;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) hiddenAt = Date.now();
+    else if (bio.enabled() && hiddenAt && Date.now() - hiddenAt > HIDE_MS) faceLock(appName);
+  });
+}
+
+// Botón para el menú de cada app: activar / desactivar el bloqueo con Face ID.
+export function faceIdButton(onDone = () => {}) {
+  const b = el('button', { class: 'btn ghost block', hidden: true });
+  const paint = () => { b.textContent = bio.enabled() ? 'Desactivar bloqueo con Face ID' : 'Activar bloqueo con Face ID'; };
+  paint();
+  bio.supported().then((ok) => { b.hidden = !ok && !bio.enabled(); });
+  b.addEventListener('click', async () => {
+    try {
+      if (bio.enabled()) { bio.disable(); onDone('Face ID desactivado'); }
+      else if (await bio.enable('Academia')) onDone('Face ID activado en este dispositivo');
+    } catch (e) { onDone('No se pudo activar Face ID'); }
+    paint();
+  });
+  return b;
 }
