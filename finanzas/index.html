@@ -89,7 +89,7 @@ th,td{padding:7px 7px;text-align:right;border-top:1px solid var(--line);white-sp
 thead th{color:var(--muted);font-weight:600}
 tbody th,tfoot th{text-align:left;position:sticky;left:0;background:var(--surface);font-weight:600;max-width:120px;overflow:hidden;text-overflow:ellipsis}
 td.pend{color:var(--exp);font-weight:600}td.tot{font-weight:700}tfoot td,tfoot th{font-weight:700}
-.h1r{display:flex}h1>span{display:flex}thead th:first-child{text-align:left;position:sticky;left:0;background:var(--surface)}
+.h1r{display:flex}.mv{display:flex;flex-direction:column;flex:none}.mv button{width:34px;height:24px;font-size:11px;color:var(--muted);border-radius:6px}.mv button:disabled{opacity:.25}.mv button:not(:disabled):active{background:var(--line)}h1>span{display:flex}thead th:first-child{text-align:left;position:sticky;left:0;background:var(--surface)}
 </style></head><body>
 <div class="wrap" id="main"></div>
 <button class="fab" id="fab" aria-label="Anotar imprevisto">+</button>
@@ -169,7 +169,7 @@ function itemRow(i,ym){
     h('button',{class:'t',style:'text-align:left;flex:1;min-width:0',onclick:()=>i.kind==='b'?openBillMonth(i.b,ym):openExtra(i.x.id)},h('div',{class:'n'},i.icon+' '+i.name),h('div',{class:'s '+st.cls},st.txt+(i.note?' · '+i.note:''))),
     h('button',{class:'v',onclick:()=>i.kind==='b'?openBillMonth(i.b,ym):openExtra(i.x.id)},i.amt==null?'—':money(i.amt)))}
 function vCasa(m){
-  const ym=curYm(),items=monthItems(ym).sort((a,b)=>(a.paid-b.paid)||a.day-b.day);
+  const ym=curYm(),items=monthItems(ym);
   const T=totals(items),pc=T.t>0?T.p/T.t:0;
   m.append(h('h1',null,'Gastos de casa'),monthBar());
   m.append(h('div',{class:'hero'},h('div',{class:'k'},'Total de '+MES[cur.m]),h('div',{class:'m'},money(T.t)),h('div',{class:'bar light'},h('i',{style:'width:'+Math.min(100,pc*100)+'%'})),h('div',{class:'r'},h('div',null,'Pagado',h('b',null,money(T.p))),h('div',null,'Por pagar',h('b',null,money(T.pend))))));
@@ -183,7 +183,7 @@ function vCasa(m){
   ex.forEach(i=>c2.append(itemRow(i,ym)));
   c2.append(h('button',{class:'btn ghost block',onclick:()=>openExtra()},'+ Anotar imprevisto'));
   m.append(c2);
-  m.append(h('div',{class:'hint',style:'text-align:center'},'Toca el círculo para marcar pagado. Toca el nombre para cambiar el importe.'));
+  m.append(h('div',{class:'hint',style:'text-align:center'},'Toca el círculo para marcar pagado. Toca el nombre para cambiar el importe. El orden se cambia en Más.'));
 }
 function openBillMonth(b,ym){
   const e=entry(b,ym),eff=billAmt(b,ym);let paid=!!e.paid;
@@ -251,14 +251,17 @@ function vMore(m){
   m.append(h('h1',null,'Más'));
   const item=(i,t,s,f)=>h('button',{class:'row',onclick:f},h('span',{class:'ico'},i),h('span',{class:'t',style:'text-align:left'},h('div',{class:'n'},t),h('div',{class:'s'},s)),h('span',null,'›'));
   const bc=h('div',{class:'card'},h('h2',null,'Gastos fijos',h('small',null,db.bills.length+' en total')));
-  for(const b of db.bills){const a=billAmt(b,curYm());bc.append(h('button',{class:'row',onclick:()=>openBillForm(b.id)},h('span',{class:'ico'},b.icon),h('span',{class:'t',style:'text-align:left'},h('div',{class:'n'},b.name),h('div',{class:'s'},EVERY[b.every]+(b.variable?' · variable':''))),h('span',{class:'v'},a!=null?money(a):'—')))}
+  db.bills.forEach((b,k)=>{const a=billAmt(b,curYm());bc.append(h('div',{class:'row'},
+    h('div',{class:'mv'},h('button',{'aria-label':'Subir '+b.name,disabled:k===0,onclick:()=>moveBill(b.id,-1)},'▲'),h('button',{'aria-label':'Bajar '+b.name,disabled:k===db.bills.length-1,onclick:()=>moveBill(b.id,1)},'▼')),
+    h('button',{class:'t',style:'display:flex;align-items:center;gap:10px;text-align:left;flex:1;min-width:0',onclick:()=>openBillForm(b.id)},h('span',{class:'ico'},b.icon),h('span',{style:'min-width:0;flex:1'},h('div',{class:'n'},b.name),h('div',{class:'s'},EVERY[b.every]+(b.variable?' · variable':''))),h('span',{class:'v'},a!=null?money(a):'—')),
+    h('button',{class:'iconbtn','aria-label':'Borrar '+b.name,onclick:()=>delBill(b.id)},'🗑️')))});
   bc.append(h('button',{class:'btn block',onclick:()=>openBillForm()},'+ Añadir gasto fijo'));
   const have=db.bills.map(b=>b.name.toLowerCase());const sug=SUG.filter(x=>!have.includes(x.name.toLowerCase()));
   if(sug.length)bc.append(h('div',{class:'hint',style:'margin:12px 0 6px'},'Añadir rápido:'),h('div',{class:'chips'},sug.map(x=>h('button',{class:'chip',onclick:()=>openBillForm(null,x)},x.icon+' '+x.name))));
   m.append(bc);
   m.append(h('div',{class:'card',style:'padding:4px 14px'},item('🔒','Bloqueo con PIN',db.pin?'Activado':'Desactivado',openPin)));
   m.append(h('div',{class:'card',style:'padding:4px 14px'},item('💾','Copia de seguridad',db.lastBackup?'Última: '+new Date(db.lastBackup).toLocaleDateString('es-ES'):'Aún no has hecho ninguna',openBackup),item('📄','Exportar a CSV','Para abrir en Excel',exportCsv)));
-  m.append(h('div',{class:'hint',style:'text-align:center;margin-top:14px'},'Gastos de casa · versión 3 · los datos se guardan solo en este dispositivo'));
+  m.append(h('div',{class:'hint',style:'text-align:center;margin-top:14px'},'Gastos de casa · versión 4 · los datos se guardan solo en este dispositivo'));
 }
 function openBillList(){
   openSheet(h('h3',null,'Gastos fijos',xbtn()),db.bills.map(b=>{const a=billAmt(b,curYm());return h('button',{class:'row',onclick:()=>openBillForm(b.id)},h('span',{class:'ico'},b.icon),h('span',{class:'t',style:'text-align:left'},h('div',{class:'n'},b.name),h('div',{class:'s'},EVERY[b.every]+(b.variable?' · importe variable':'')+' · día '+b.day)),h('span',{class:'v'},a!=null?money(a):'—'))}),h('button',{class:'btn block',onclick:()=>openBillForm()},'+ Nuevo gasto fijo'));
@@ -291,6 +294,8 @@ function openBillForm(id,pre){
     b?h('button',{class:'btn ghost block',onclick:()=>{b.end=ymPrev(ym);done('Dejará de contarse desde este mes')}},'Dejar de contarlo desde este mes'):null,
     b?h('button',{class:'btn danger block',onclick:()=>ask('Se borrará "'+b.name+'" y su historial de pagos. No se puede deshacer.',()=>{db.bills=db.bills.filter(v=>v.id!==b.id);for(const k of Object.keys(db.months))delete db.months[k][b.id];done('Gasto fijo borrado')})},'Borrar del todo'):null);
 }
+function moveBill(id,d){const i=db.bills.findIndex(b=>b.id===id),j=i+d;if(i<0||j<0||j>=db.bills.length)return;[db.bills[i],db.bills[j]]=[db.bills[j],db.bills[i]];save();render()}
+function delBill(id){const b=db.bills.find(v=>v.id===id);if(!b)return;ask('Se borrará "'+b.name+'" de todos los meses, con su historial de pagos. No se puede deshacer.',()=>{db.bills=db.bills.filter(v=>v.id!==id);for(const k of Object.keys(db.months))delete db.months[k][id];done('Gasto fijo borrado')})}
 function ymPrev(ym){const i=mIdx(ym)-1;return ymOf(Math.floor(i/12),i%12)}
 /* ajustes */
 async function sha(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('casa|'+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let x=5381;for(const c of 'casa|'+s)x=((x<<5)+x+c.charCodeAt(0))|0;return 'h'+x}}
