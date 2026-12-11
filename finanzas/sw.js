@@ -6,7 +6,7 @@
 //  - Sin conexión: la pantalla principal solo se sirve como respaldo de una NAVEGACIÓN;
 //    para cualquier otro recurso que falte se devuelve un error normal (no index.html).
 const PREFIX = 'casa-';
-const VERSION = 'v9';
+const VERSION = 'v10';
 const CACHE = PREFIX + VERSION;
 const SCOPE = self.registration.scope;            // carpeta de esta app
 const ROOT = new URL('../', SCOPE).href;     // raíz del sitio de la academia
@@ -20,7 +20,7 @@ function isOwn(url) {
   return SHARED.some((p) => h.startsWith(p));
 }
 
-const PRECACHE = [SCOPE, SCOPE + 'index.html', SCOPE + 'manifest.webmanifest', SCOPE + 'casa-192.png', SCOPE + 'casa-512.png', SCOPE + 'casa-180.png', ROOT + 'shared/config.js', ROOT + 'shared/store.js', ROOT + 'shared/auth-ui.js', ROOT + 'shared/supabase-client.js', ROOT + 'shared/vendor/supabase.js', ROOT + 'data/common.js', ROOT + 'data/casa.js'];
+const PRECACHE = [SCOPE, SCOPE + 'index.html', SCOPE + 'manifest.webmanifest', SCOPE + 'casa-192.png', SCOPE + 'casa-512.png', SCOPE + 'casa-180.png', ROOT + 'shared/config.js', ROOT + 'shared/store.js', ROOT + 'shared/auth-ui.js', ROOT + 'shared/biometric-lock.js', ROOT + 'shared/supabase-client.js', ROOT + 'shared/vendor/supabase.js', ROOT + 'data/common.js', ROOT + 'data/casa.js'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {

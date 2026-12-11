@@ -102,7 +102,7 @@ td.pend{color:var(--exp);font-weight:600}td.tot{font-weight:700}tfoot td,tfoot t
 import {SPEC,toRows,fromRows,fromLocal,emptyDb,defaultBills,ymOf,mIdx,ymPrev,applies,entry as _entry,billAmt as _billAmt,monthItems as _monthItems,totals,setEntry as _setEntry} from '../data/casa.js';
 import {newId} from '../data/common.js';
 import {createStore,friendlyError} from '../shared/store.js';
-import {startWithAuth,showBusy,hideBusy,confirmDialog,showFatal,signOut,currentEmail} from '../shared/auth-ui.js';
+import {startWithAuth,showBusy,hideBusy,confirmDialog,showFatal,signOut,currentEmail,faceIdButton} from '../shared/auth-ui.js';
 (function(){
 const KEY='casa-v1',PINKEY='casa-pin-v1';
 const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -298,8 +298,9 @@ function vMore(m){
   m.append(h('div',{class:'card',style:'padding:4px 14px'},
     h('div',{class:'hint',style:'margin:10px 0'},'Sesión iniciada como '+userEmail),
     readLocal()?h('button',{class:'btn ghost block',onclick:async()=>{if(await confirmDialog({title:'Importar datos del móvil',text:'Se sustituirán los datos actuales de tu cuenta por los que hay guardados en este teléfono. No se borra nada del móvil.',yes:'Importar',no:'Cancelar'}))await importLocal()}},'Importar datos antiguos de este móvil'):null,
+    faceIdButton(toast),
     h('button',{class:'btn ghost block',onclick:signOut},'Cerrar sesión')));
-  m.append(h('div',{class:'hint',style:'text-align:center;margin-top:14px'},'Gastos de casa · versión 8 (nube)'));
+  m.append(h('div',{class:'hint',style:'text-align:center;margin-top:14px'},'Gastos de casa · versión 9 (nube)'));
 }
 function openBillList(){
   openSheet(h('h3',null,'Gastos fijos',xbtn()),db.bills.map(b=>{const a=billAmt(b,curYm());return h('button',{class:'row',onclick:()=>openBillForm(b.id)},h('span',{class:'ico'},b.icon),h('span',{class:'t',style:'text-align:left'},h('div',{class:'n'},b.name),h('div',{class:'s'},EVERY[b.every]+(b.variable?' · importe variable':'')+' · día '+b.day)),h('span',{class:'v'},a!=null?money(a):'—'))}),h('button',{class:'btn block',onclick:()=>openBillForm()},'+ Nuevo gasto fijo'));
