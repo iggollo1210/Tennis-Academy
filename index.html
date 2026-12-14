@@ -69,6 +69,9 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var
 .search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted)}
 input[type=search],input[type=text],input[type=tel],input[type=number],input[type=text].money,textarea{width:100%;font:16px var(--body);color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:46px}
 .search input{padding-left:40px}
+.search input,.qwrap input{padding-right:42px}.qwrap{position:relative}
+input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-search-decoration{-webkit-appearance:none;appearance:none}
+.qx{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;border:0;background:var(--line);color:var(--muted);font:600 14px/32px var(--body);padding:0;text-align:center;cursor:pointer}.qx:active{filter:brightness(.92)}.qx[hidden]{display:none}
 .chips{display:flex;gap:8px}
 .chip{flex:1;min-height:40px;border-radius:99px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:13.5px;color:var(--muted)}
 .chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
@@ -161,6 +164,7 @@ textarea{min-height:90px;resize:vertical;font-size:13px}
     <div class="search">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
       <input type="search" id="q" placeholder="Buscar alumno por nombre" autocomplete="off" aria-label="Buscar alumno por nombre">
+      <button type="button" class="qx" id="qx" hidden aria-label="Borrar búsqueda">✕</button>
     </div>
     <div class="chips sports" id="sportChips" role="group" aria-label="Filtrar por deporte"></div>
     <div class="chips" id="chips"></div>
@@ -227,6 +231,7 @@ function render(){
   $('#tabAll').textContent='Alumnos ('+db.students.length+')';
   $('#sum').hidden=!isM;$('#chips').hidden=!isM;
   $('#fabTxt').textContent=isM?'Añadir al mes':'Nuevo alumno';
+  $('#qx').hidden=!$('#q').value;
   $('#q').placeholder=isM?'Buscar en este mes':'Buscar en todos los alumnos';
   $('#monthLbl').textContent=label(month);
   $('#today').hidden=month===cur;
@@ -330,10 +335,11 @@ function openPicker(){
         h('span',{class:'amt'},eur.format(feeFor(s.id,month)))));
     }
   }
-  inp.addEventListener('input',fill);
+  const px=h('button',{type:'button',class:'qx',hidden:true,'aria-label':'Borrar búsqueda',onclick:()=>{inp.value='';px.hidden=true;fill();inp.focus()}},'✕');
+  inp.addEventListener('input',()=>{px.hidden=!inp.value;fill()});
   openSheet(
     h('h2',null,'Añadir a '+label(month),h('button',{class:'iconbtn',onclick:closeSheet,'aria-label':'Cerrar'},'✕')),
-    h('div',{class:'seg'},bP,bN),inp,list,
+    h('div',{class:'seg'},bP,bN),h('div',{class:'qwrap'},inp,px),list,
     h('div',{class:'acts'},
       h('button',{class:'btn ghost block',onclick:()=>openStudent()},'Crear alumno nuevo'),
       h('button',{class:'btn block',onclick:closeSheet},'Listo')));
@@ -362,14 +368,26 @@ function openStudent(id){
     msg
   ];
   const acts=h('div',{class:'acts'});
+  const askDup=(dup,go)=>{
+    const orig=[...acts.childNodes],inM=inMonth(dup.id,month);
+    const back=()=>acts.replaceChildren(...orig);
+    const kids=[h('div',{class:'hint'},'«'+dup.name+'» ya está en tu lista de alumnos'+(inM?' y ya está en '+label(month)+'.':'.')+' ¿Quieres añadirlo otra vez?'),
+      h('button',{class:'btn block',onclick:go},'Sí, añadirlo otra vez')];
+    if(!inM&&addM.checked)kids.push(h('button',{class:'btn ghost block',onclick:()=>{addToMonth(dup.id,paidC.checked);save();closeSheet();render();toast(dup.name+' añadido a '+label(month))}},'No, solo añadir el que ya existe a '+label(month)));
+    kids.push(h('button',{class:'btn ghost block',onclick:back},'No, cancelar'));
+    acts.replaceChildren(...kids)};
   acts.append(h('button',{class:'btn block',onclick:()=>{
     const name=$('#fName').value.trim(),f=num($('#fFee').value),phone=$('#fPhone').value.trim();
     if(!name){msg.textContent='Escribe el nombre del alumno.';return}
     if(!sel.length){msg.textContent='Elige tenis, pádel o los dos.';return}
     if(f===null){msg.textContent='Escribe una cuota válida, por ejemplo 45 o 37,50.';return}
-    if(s){s.name=name;s.phone=phone;s.sports=sel;setFee(s.id,month,f,fwd.checked)}
-    else{const n={id:uid(),name,phone,sports:sel,start:month};db.students.push(n);setFee(n.id,month,f,true);if(addM.checked)addToMonth(n.id,paidC.checked)}
-    save();closeSheet();render();toast(s?'Cambios guardados':'Alumno guardado');
+    const go=()=>{
+      if(s){s.name=name;s.phone=phone;s.sports=sel;setFee(s.id,month,f,fwd.checked)}
+      else{const n={id:uid(),name,phone,sports:sel,start:month};db.students.push(n);setFee(n.id,month,f,true);if(addM.checked)addToMonth(n.id,paidC.checked)}
+      save();closeSheet();render();toast(s?'Cambios guardados':'Alumno guardado')};
+    const dup=s?null:db.students.find(x=>norm(x.name)===norm(name));
+    if(dup){askDup(dup,go);return}
+    go();
   }},s?'Guardar cambios':'Guardar alumno'));
   if(s){
     const swap=(txt,label,danger,fn)=>{acts.replaceChildren(h('div',{class:'hint'},txt),h('button',{class:'btn'+(danger?' danger':'')+' block',onclick:fn},label),h('button',{class:'btn ghost block',onclick:()=>openStudent(id)},'Cancelar'))};
@@ -466,7 +484,7 @@ function openMenu(){
       paste,pasteGo,file,
       h('div',{id:'restoreBox',class:'acts'}),
       rmsg),
-    h('hr'),h('div',{class:'hint',style:'text-align:center'},'IG Tennis · versión 5')
+    h('hr'),h('div',{class:'hint',style:'text-align:center'},'IG Tennis · versión 6')
   );
 }
 
@@ -475,6 +493,8 @@ $('#prev').onclick=()=>{month=shift(month,-1);render()};
 $('#next').onclick=()=>{month=shift(month,1);render()};
 $('#today').onclick=()=>{month=mkey(new Date());render()};
 $('#q').addEventListener('input',e=>{query=e.target.value;render()});
+$('#q').addEventListener('input',()=>{$('#qx').hidden=!$('#q').value});
+$('#qx').onclick=()=>{const q=$('#q');q.value='';q.dispatchEvent(new Event('input',{bubbles:true}));$('#qx').hidden=true;q.focus()};
 $('#fab').onclick=()=>view==='month'?openPicker():openStudent();
 $('#tabMonth').onclick=()=>setView('month');
 $('#tabAll').onclick=()=>setView('all');
