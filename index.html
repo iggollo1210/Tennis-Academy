@@ -266,14 +266,13 @@ function render(){
   $('#menuDot').hidden=!due;
 }
 function renderMonth(){
-  const T=totals(month),TT=totals(month,'tenis'),TP=totals(month,'padel');
+  const T=totals(month);
   const pct=T.total>0?Math.round(T.paid/T.total*100):0;
   $('#sum').replaceChildren(
     h('div',null,h('div',{class:'k'},'Cobrado'),h('div',{class:'v paid'},eur.format(T.paid))),
     h('div',null,h('div',{class:'k'},'Por cobrar'),h('div',{class:'v pend'},eur.format(T.pend))),
     h('div',{class:'bar',role:'progressbar','aria-valuenow':pct,'aria-valuemin':0,'aria-valuemax':100,'aria-label':'Porcentaje cobrado'},h('i',{style:'width:'+pct+'%'})),
-    h('div',{class:'sub'},h('span',null,T.np+' de '+T.n+' alumnos al día'),h('span',null,'Total '+eur.format(T.total))),
-    h('div',{class:'sub'},h('span',null,'Tenis + pádel: cobrado '+eur.format(TT.paid+TP.paid)),h('span',null,'por cobrar '+eur.format(TT.pend+TP.pend))));
+    h('div',{class:'sub'},h('span',null,T.np+' de '+T.n+' alumnos al día'),h('span',null,'Total '+eur.format(T.total))));
   const all=monthStudents(month);
   const cnt={all:all.length,pend:all.filter(s=>!isPaid(s.id,month)).length,paid:all.filter(s=>isPaid(s.id,month)).length};
   $('#chips').replaceChildren(...[['all','Todos'],['pend','Pendientes'],['paid','Pagados']].map(([k,t])=>
@@ -564,7 +563,7 @@ function openMenu(){
       paste,pasteGo,file,
       h('div',{id:'restoreBox',class:'acts'}),
       rmsg),
-    h('hr'),h('div',{class:'hint',style:'text-align:center'},'IG Tennis · versión 9')
+    h('hr'),h('div',{class:'hint',style:'text-align:center'},'IG Tennis · versión 10')
   );
 }
 
