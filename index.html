@@ -126,6 +126,19 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0 0}
 .sp.padel{color:var(--pd);background:var(--pd-bg)}
 .chips.sports .chip{min-height:36px;font-size:13px}
 .seg.multi button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+.bono{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.bono.fin{opacity:.8}
+.bono .bh{display:flex;align-items:center;gap:8px;margin-bottom:12px}.bono .bt{flex:1;min-width:0}
+.bono .n{font:600 16px var(--head)}.bono .s{font-size:13px;color:var(--muted);margin-top:2px}
+.bono .edit{width:44px;height:44px;display:grid;place-items:center;color:var(--muted);border-radius:12px;flex:none}
+.cls{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:4px}
+.cl{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:60px;border-radius:14px;border:1.5px dashed var(--line);background:var(--bg);color:var(--muted);padding:4px 0}
+.cl .nn{font:700 16px var(--head);line-height:1}.cl .nn svg{width:20px;height:20px;display:block}.cl .dd{font-size:11px;font-variant-numeric:tabular-nums;line-height:1.1}
+.cl.used{background:var(--paid);border:1.5px solid var(--paid);color:#fff}
+.cl.next{border:2px solid var(--accent);color:var(--accent);background:var(--surface)}.cl.next:active{background:var(--bg)}
+.bono .btn{margin-top:10px}
+.tab{white-space:nowrap}@media(max-width:420px){.tab{font-size:13px;padding:0 4px}}
+#horasFrame{display:block;width:100%;height:70vh;border:0;border-radius:14px;background:var(--bg);margin-top:10px}
 .tabs{display:flex;gap:6px;background:var(--line);padding:4px;border-radius:14px;margin-top:10px}
 .tab{flex:1;min-height:42px;border-radius:11px;font-weight:600;font-size:14px;color:var(--muted)}
 .tab[aria-selected=true]{background:var(--surface);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.12)}
@@ -155,7 +168,7 @@ textarea{min-height:90px;resize:vertical;font-size:13px}
       <div class="lbl"><b id="monthLbl"></b><button id="today" hidden>Ir al mes actual</button></div>
       <button class="iconbtn" id="next" aria-label="Mes siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
-    <div class="tabs" role="tablist"><button class="tab" id="tabMonth" role="tab">Este mes</button><button class="tab" id="tabAll" role="tab">Alumnos</button></div>
+    <div class="tabs" role="tablist"><button class="tab" id="tabMonth" role="tab">Este mes</button><button class="tab" id="tabAll" role="tab">Alumnos</button><button class="tab" id="tabBonos" role="tab">Bonos</button><button class="tab" id="tabHoras" role="tab">Horas</button></div>
   </header>
 
   <section class="card sum" id="sum" aria-live="polite"></section>
@@ -171,6 +184,7 @@ textarea{min-height:90px;resize:vertical;font-size:13px}
   </div>
 
   <div class="list" id="list"></div>
+  <iframe id="horasFrame" title="Horas de entrenadores" hidden></iframe>
 </div>
 
 <button class="fab" id="fab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span id="fabTxt">Añadir al mes</span></button>
@@ -186,7 +200,7 @@ const ICON={
   check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>'
 };
-let db={v:2,students:[],fees:{},paid:{},members:{},lastBackup:null};
+let db={v:2,students:[],fees:{},paid:{},members:{},bonos:[],lastBackup:null};
 let view='month';let addPaid=true;let sport='all';
 let month=mkey(new Date());
 let filter='all', query='';
@@ -202,7 +216,8 @@ function h(tag,attrs,...kids){const e=document.createElement(tag);for(const [k,v
 const $=s=>document.querySelector(s);
 
 /* Datos */
-function load(){try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);if(o&&Array.isArray(o.students)){db={v:2,students:o.students,fees:o.fees||{},paid:o.paid||{},members:o.members||null,lastBackup:o.lastBackup||null}}}}catch(e){}migrate()}
+function load(){try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);if(o&&Array.isArray(o.students)){db={v:2,students:o.students,fees:o.fees||{},paid:o.paid||{},members:o.members||null,bonos:cleanBonos(o.bonos),lastBackup:o.lastBackup||null}}}}catch(e){}migrate()}
+function cleanBonos(a){if(!Array.isArray(a))return [];return a.filter(b=>b&&typeof b.id==='string'&&typeof b.name==='string').map(b=>({id:b.id,name:b.name,phone:b.phone||'',created:typeof b.created==='string'?b.created:todayIso(),classes:(Array.isArray(b.classes)?b.classes:[]).filter(c=>c&&/^\d{4}-\d{2}-\d{2}$/.test(c.date)).map(c=>({date:c.date})).slice(0,BONO)}))}
 function migrate(){if(db.members)return;db.members={};const cur=mkey(new Date());for(const s of db.students){let m=s.start||cur;while(m<=cur&&(!s.end||m<s.end)){(db.members[m]=db.members[m]||{})[s.id]=1;m=shift(m,1)}}save()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db));saveFailed=false}catch(e){saveFailed=true}}
 function inMonth(id,m){return !!(db.members[m]&&db.members[m][id])}
@@ -225,19 +240,24 @@ function totals(m){let t=0,c=0,np=0,n=0;for(const s of monthStudents(m)){const f
 /* Vista */
 function setView(v){view=v;query='';$('#q').value='';render()}
 function render(){
-  const cur=mkey(new Date()),isM=view==='month';
+  const cur=mkey(new Date()),isM=view==='month',isB=view==='bonos',isH=view==='horas';
   $('#tabMonth').setAttribute('aria-selected',String(isM));
-  $('#tabAll').setAttribute('aria-selected',String(!isM));
+  $('#tabAll').setAttribute('aria-selected',String(view==='all'));
+  $('#tabBonos').setAttribute('aria-selected',String(isB));
+  $('#tabHoras').setAttribute('aria-selected',String(isH));
+  $('.tools').hidden=isH;$('#list').hidden=isH;$('#fab').hidden=isH;
+  if(isH){$('#months').hidden=true;$('#sum').hidden=true;showHoras();return}
+  $('#horasFrame').hidden=true;
   $('#tabAll').textContent='Alumnos ('+db.students.length+')';
-  $('#sum').hidden=!isM;$('#chips').hidden=!isM;
-  $('#fabTxt').textContent=isM?'Añadir al mes':'Nuevo alumno';
+  $('#sum').hidden=!isM;$('#chips').hidden=!isM;$('#months').hidden=isB;$('#sportChips').hidden=isB;
+  $('#fabTxt').textContent=isM?'Añadir al mes':isB?'Nuevo bono':'Nuevo alumno';
   $('#qx').hidden=!$('#q').value;
-  $('#q').placeholder=isM?'Buscar en este mes':'Buscar en todos los alumnos';
+  $('#q').placeholder=isM?'Buscar en este mes':isB?'Buscar bono por nombre':'Buscar en todos los alumnos';
   $('#monthLbl').textContent=label(month);
   $('#today').hidden=month===cur;
   $('#sportChips').replaceChildren(...[['all','Tenis y pádel'],['tenis','Tenis'],['padel','Pádel']].map(([k,t])=>
     h('button',{class:'chip','aria-pressed':String(sport===k),onclick:()=>{sport=k;render()}},t)));
-  if(isM)renderMonth();else renderAll();
+  if(isM)renderMonth();else if(isB)renderBonos();else renderAll();
   const due=db.students.length&&(!db.lastBackup||(Date.now()-new Date(db.lastBackup))/864e5>30);
   $('#menuDot').hidden=!due;
 }
@@ -303,6 +323,63 @@ function renderAll(){
       ed));
   }
 }
+/* Bonos de clases particulares (10 clases) */
+const BONO=10;
+function todayIso(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function fmtDay(iso,long){const [y,m,d]=iso.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('es-ES',long?{weekday:'long',day:'numeric',month:'long',year:'numeric'}:{weekday:'short',day:'numeric',month:'short'})}
+function shortDay(iso){const [y,m,d]=iso.split('-');return d+'/'+m}
+function tick(){const e=h('span',{class:'nn'});e.innerHTML=ICON.check;return e}
+function bonoDone(b){return b.classes.length>=BONO}
+function renderBonos(){
+  const list=$('#list');list.replaceChildren();
+  const q=norm(query);
+  const all=db.bonos.filter(b=>!q||norm(b.name).includes(q));
+  if(!db.bonos.length){list.append(h('div',{class:'empty'},h('h2',null,'Aún no hay bonos'),h('p',null,'Crea un bono de '+BONO+' clases particulares y ve marcando cada clase que hace el alumno. Se guarda el día de cada una.'),h('button',{class:'btn',onclick:()=>openBono()},'Crear bono')));return}
+  if(!all.length){list.append(h('div',{class:'empty'},h('h2',null,'Sin resultados'),h('p',null,'Ningún bono coincide con «'+query+'».')));return}
+  const act=all.filter(b=>!bonoDone(b)).sort((a,b)=>byName(a,b)),fin=all.filter(bonoDone).sort((a,b)=>(b.classes[b.classes.length-1].date>a.classes[a.classes.length-1].date?1:-1));
+  const card=b=>{
+    const n=b.classes.length,dn=n>=BONO;
+    const ed=h('button',{class:'edit','aria-label':'Editar bono de '+b.name,onclick:()=>openBono(b.id)});ed.innerHTML=ICON.edit;
+    const dots=h('div',{class:'cls'});
+    for(let i=0;i<BONO;i++){
+      const c=b.classes[i];
+      if(c)dots.append(h('button',{class:'cl used','aria-label':'Clase '+(i+1)+', '+fmtDay(c.date,true)+'. Toca para cambiar o quitar',onclick:()=>openClase(b.id,i)},tick(),h('span',{class:'dd'},shortDay(c.date))));
+      else if(i===n)dots.append(h('button',{class:'cl next','aria-label':'Registrar clase '+(i+1)+' hoy',onclick:()=>addClase(b.id)},h('span',{class:'nn'},'+'),h('span',{class:'dd'},'hoy')));
+      else dots.append(h('div',{class:'cl'},h('span',{class:'nn'},String(i+1)),h('span',{class:'dd'},' ')));
+    }
+    return h('div',{class:'bono'+(dn?' fin':'')},
+      h('div',{class:'bh'},h('div',{class:'bt'},h('div',{class:'n'},h('span',{class:'nm'},b.name)),h('div',{class:'s'},dn?'Bono completado · '+BONO+' de '+BONO:(n+' de '+BONO+' clases · quedan '+(BONO-n))+(b.phone?' · '+b.phone:''))),ed),
+      dots,
+      dn?h('button',{class:'btn block',onclick:()=>renewBono(b.id)},'Renovar bono (nuevo de '+BONO+' clases)'):null);
+  };
+  if(act.length){list.append(h('div',{class:'hint'},'Toca el círculo «+» para registrar una clase de hoy. Toca una clase hecha para cambiar su día o quitarla.'));act.forEach(b=>list.append(card(b)))}
+  if(fin.length){list.append(h('div',{class:'hint',style:'margin-top:14px'},'Terminados'));fin.forEach(b=>list.append(card(b)))}
+}
+function addClase(id){const b=db.bonos.find(x=>x.id===id);if(!b||bonoDone(b))return;b.classes.push({date:todayIso()});save();render();toast('Clase '+b.classes.length+' de '+BONO+' registrada · '+fmtDay(todayIso()))}
+function openClase(id,i){
+  const b=db.bonos.find(x=>x.id===id);if(!b||!b.classes[i])return;
+  const c=b.classes[i];const msg=h('div',{class:'msg err',role:'alert'});
+  const inp=h('input',{id:'cDate',type:'date',value:c.date,max:todayIso()});
+  const acts=h('div',{class:'acts'});
+  acts.append(h('button',{class:'btn block',onclick:()=>{if(!inp.value){msg.textContent='Elige un día.';return}c.date=inp.value;b.classes.sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:0);save();closeSheet();render();toast('Día cambiado')}},'Guardar día'),
+    h('button',{class:'btn danger block',onclick:()=>{acts.replaceChildren(h('div',{class:'hint'},'Se quitará la clase del '+fmtDay(c.date)+' del bono de '+b.name+'.'),h('button',{class:'btn danger block',onclick:()=>{b.classes.splice(i,1);save();closeSheet();render();toast('Clase quitada')}},'Sí, quitar clase'),h('button',{class:'btn ghost block',onclick:()=>openClase(id,i)},'No, conservar'))}},'Quitar esta clase'));
+  openSheet(h('h2',null,'Clase '+(i+1)+' de '+b.name,h('button',{class:'iconbtn',onclick:closeSheet,'aria-label':'Cerrar'},'✕')),
+    h('div',{class:'hint'},'Registrada el '+fmtDay(c.date,true)+'.'),h('div',{class:'fld'},h('label',{for:'cDate'},'Día de la clase'),inp),msg,acts)}
+function openBono(id){
+  const b=id?db.bonos.find(x=>x.id===id):null;
+  const msg=h('div',{class:'msg err',role:'alert'});
+  const dl=h('datalist',{id:'bNames'},...db.students.slice().sort(byName).map(s=>h('option',{value:s.name})));
+  const nameF=h('div',{class:'fld'},h('label',{for:'bName'},'Nombre del alumno'),h('input',{id:'bName',type:'text',value:b?b.name:'',placeholder:'Nombre y apellidos',autocomplete:'off',autocapitalize:'words',list:'bNames'}),dl);
+  const phoneF=field('bPhone','Teléfono (opcional)',{type:'tel',value:b?(b.phone||''):'',placeholder:'600 000 000'});
+  const acts=h('div',{class:'acts'});
+  acts.append(h('button',{class:'btn block',onclick:()=>{
+    const name=$('#bName').value.trim(),phone=$('#bPhone').value.trim();
+    if(!name){msg.textContent='Escribe el nombre del alumno.';return}
+    if(b){b.name=name;b.phone=phone}else db.bonos.push({id:uid(),name,phone,created:todayIso(),classes:[]});
+    save();closeSheet();render();toast(b?'Cambios guardados':'Bono creado')}},b?'Guardar cambios':'Crear bono de '+BONO+' clases'));
+  if(b)acts.append(h('button',{class:'btn danger block',onclick:()=>{acts.replaceChildren(h('div',{class:'hint'},'Se borrará el bono de '+b.name+' con sus '+b.classes.length+' clases registradas. No se puede deshacer.'),h('button',{class:'btn danger block',onclick:()=>{db.bonos=db.bonos.filter(x=>x.id!==b.id);save();closeSheet();render();toast('Bono borrado')}},'Sí, borrar bono'),h('button',{class:'btn ghost block',onclick:()=>openBono(id)},'No, conservar'))}},'Borrar bono'));
+  openSheet(h('h2',null,b?'Editar bono':'Nuevo bono',h('button',{class:'iconbtn',onclick:closeSheet,'aria-label':'Cerrar'},'✕')),nameF,phoneF,msg,acts)}
+function renewBono(id){const b=db.bonos.find(x=>x.id===id);if(!b)return;db.bonos.push({id:uid(),name:b.name,phone:b.phone||'',created:todayIso(),classes:[]});save();render();toast('Nuevo bono de '+BONO+' clases para '+b.name)}
 function toggle(id){
   const m=db.paid[month]=db.paid[month]||{};
   if(m[id])delete m[id];else m[id]=1;
@@ -413,7 +490,7 @@ function applyImport(text,msg){
   let o;try{o=JSON.parse(text)}catch(e){msg.className='msg err';msg.textContent='Ese texto no es una copia válida.';return false}
   if(!o||!Array.isArray(o.students)||typeof (o.fees||{})!=='object'){msg.className='msg err';msg.textContent='Ese archivo no parece una copia de Cobros Tenis.';return false}
   const clean=o.students.filter(s=>s&&typeof s.id==='string'&&typeof s.name==='string').map(s=>({id:s.id,name:s.name,phone:s.phone||'',sports:Array.isArray(s.sports)?s.sports.filter(x=>x==='tenis'||x==='padel'):[],start:s.start||month,end:s.end||null}));
-  db={v:2,students:clean,fees:o.fees||{},paid:o.paid||{},members:o.members||null,lastBackup:db.lastBackup};
+  db={v:2,students:clean,fees:o.fees||{},paid:o.paid||{},members:o.members||null,bonos:cleanBonos(o.bonos),lastBackup:db.lastBackup};
   migrate();save();return true;
 }
 
@@ -484,7 +561,7 @@ function openMenu(){
       paste,pasteGo,file,
       h('div',{id:'restoreBox',class:'acts'}),
       rmsg),
-    h('hr'),h('div',{class:'hint',style:'text-align:center'},'IG Tennis · versión 6')
+    h('hr'),h('div',{class:'hint',style:'text-align:center'},'IG Tennis · versión 8')
   );
 }
 
@@ -495,9 +572,14 @@ $('#today').onclick=()=>{month=mkey(new Date());render()};
 $('#q').addEventListener('input',e=>{query=e.target.value;render()});
 $('#q').addEventListener('input',()=>{$('#qx').hidden=!$('#q').value});
 $('#qx').onclick=()=>{const q=$('#q');q.value='';q.dispatchEvent(new Event('input',{bubbles:true}));$('#qx').hidden=true;q.focus()};
-$('#fab').onclick=()=>view==='month'?openPicker():openStudent();
+$('#fab').onclick=()=>view==='month'?openPicker():view==='bonos'?openBono():openStudent();
 $('#tabMonth').onclick=()=>setView('month');
 $('#tabAll').onclick=()=>setView('all');
+$('#tabBonos').onclick=()=>setView('bonos');
+$('#tabHoras').onclick=()=>setView('horas');
+function sizeHoras(){const f=$('#horasFrame');if(f.hidden)return;f.style.height=Math.max(320,window.innerHeight-f.getBoundingClientRect().top-10)+'px'}
+function showHoras(){const f=$('#horasFrame');if(!f.getAttribute('src'))f.src='horas/';f.hidden=false;sizeHoras()}
+window.addEventListener('resize',sizeHoras);
 $('#menuBtn').onclick=openMenu;
 $('#scrim').addEventListener('click',e=>{if(e.target.id==='scrim')closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#scrim').hidden)closeSheet()});
