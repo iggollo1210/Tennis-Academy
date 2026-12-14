@@ -137,7 +137,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0 0}
 .cl.used{background:var(--paid);border:1.5px solid var(--paid);color:#fff}
 .cl.next{border:2px solid var(--accent);color:var(--accent);background:var(--surface)}.cl.next:active{background:var(--bg)}
 .bono .btn{margin-top:10px}
-.tab{white-space:nowrap}@media(max-width:420px){.tab{font-size:13px;padding:0 4px}}
+.tab{white-space:nowrap}@media(max-width:420px){.tab{font-size:12.5px;padding:0 2px}}
 #horasFrame{display:block;width:100%;height:70vh;border:0;border-radius:14px;background:var(--bg);margin-top:10px}
 .tabs{display:flex;gap:6px;background:var(--line);padding:4px;border-radius:14px;margin-top:10px}
 .tab{flex:1;min-height:42px;border-radius:11px;font-weight:600;font-size:14px;color:var(--muted)}
@@ -168,7 +168,7 @@ textarea{min-height:90px;resize:vertical;font-size:13px}
       <div class="lbl"><b id="monthLbl"></b><button id="today" hidden>Ir al mes actual</button></div>
       <button class="iconbtn" id="next" aria-label="Mes siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
-    <div class="tabs" role="tablist"><button class="tab" id="tabMonth" role="tab">Este mes</button><button class="tab" id="tabAll" role="tab">Alumnos</button><button class="tab" id="tabBonos" role="tab">Bonos</button><button class="tab" id="tabHoras" role="tab">Horas</button></div>
+    <div class="tabs" role="tablist"><button class="tab" id="tabTenis" role="tab">Tenis</button><button class="tab" id="tabPadel" role="tab">Pádel</button><button class="tab" id="tabAll" role="tab">Alumnos</button><button class="tab" id="tabBonos" role="tab">Bonos</button><button class="tab" id="tabHoras" role="tab">Horas</button></div>
   </header>
 
   <section class="card sum" id="sum" aria-live="polite"></section>
@@ -201,7 +201,7 @@ const ICON={
   edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>'
 };
 let db={v:2,students:[],fees:{},paid:{},members:{},bonos:[],lastBackup:null};
-let view='month';let addPaid=true;let sport='all';
+let view='tenis';let addPaid=true;let sport='all';
 let month=mkey(new Date());
 let filter='all', query='';
 let saveFailed=false;
@@ -234,14 +234,18 @@ const SPN={tenis:'Tenis',padel:'Pádel'};
 function hasSport(s,sp){return sp==='all'||(s.sports||[]).includes(sp)}
 function badges(s){return (s.sports||[]).map(k=>h('span',{class:'sp '+k},SPN[k]))}
 function byName(a,b){return a.name.localeCompare(b.name,'es')}
-function monthStudents(m){return db.students.filter(s=>inMonth(s.id,m)&&hasSport(s,sport)).sort(byName)}
-function totals(m){let t=0,c=0,np=0,n=0;for(const s of monthStudents(m)){const f=feeFor(s.id,m);t+=f;n++;if(isPaid(s.id,m)){c+=f;np++}}return{total:t,paid:c,pend:t-c,n,np}}
+function spOf(s){return s.sports&&s.sports.length?s.sports:['tenis']}
+function msport(){return view==='padel'?'padel':'tenis'}
+function share(s,m){const f=feeFor(s.id,m);return spOf(s).length>1?Math.round(f/2*100)/100:f}
+function monthStudents(m,sp){sp=sp||msport();return db.students.filter(s=>inMonth(s.id,m)&&spOf(s).includes(sp)).sort(byName)}
+function totals(m,sp){let t=0,c=0,np=0,n=0;for(const s of monthStudents(m,sp)){const f=share(s,m);t+=f;n++;if(isPaid(s.id,m)){c+=f;np++}}t=Math.round(t*100)/100;c=Math.round(c*100)/100;return{total:t,paid:c,pend:Math.round((t-c)*100)/100,n,np}}
 
 /* Vista */
 function setView(v){view=v;query='';$('#q').value='';render()}
 function render(){
-  const cur=mkey(new Date()),isM=view==='month',isB=view==='bonos',isH=view==='horas';
-  $('#tabMonth').setAttribute('aria-selected',String(isM));
+  const cur=mkey(new Date()),isM=view==='tenis'||view==='padel',isB=view==='bonos',isH=view==='horas';
+  $('#tabTenis').setAttribute('aria-selected',String(view==='tenis'));
+  $('#tabPadel').setAttribute('aria-selected',String(view==='padel'));
   $('#tabAll').setAttribute('aria-selected',String(view==='all'));
   $('#tabBonos').setAttribute('aria-selected',String(isB));
   $('#tabHoras').setAttribute('aria-selected',String(isH));
@@ -249,10 +253,10 @@ function render(){
   if(isH){$('#months').hidden=true;$('#sum').hidden=true;showHoras();return}
   $('#horasFrame').hidden=true;
   $('#tabAll').textContent='Alumnos ('+db.students.length+')';
-  $('#sum').hidden=!isM;$('#chips').hidden=!isM;$('#months').hidden=isB;$('#sportChips').hidden=isB;
+  $('#sum').hidden=!isM;$('#chips').hidden=!isM;$('#months').hidden=isB;$('#sportChips').hidden=view!=='all';
   $('#fabTxt').textContent=isM?'Añadir al mes':isB?'Nuevo bono':'Nuevo alumno';
   $('#qx').hidden=!$('#q').value;
-  $('#q').placeholder=isM?'Buscar en este mes':isB?'Buscar bono por nombre':'Buscar en todos los alumnos';
+  $('#q').placeholder=isM?'Buscar en '+SPN[msport()].toLowerCase()+' este mes':isB?'Buscar bono por nombre':'Buscar en todos los alumnos';
   $('#monthLbl').textContent=label(month);
   $('#today').hidden=month===cur;
   $('#sportChips').replaceChildren(...[['all','Tenis y pádel'],['tenis','Tenis'],['padel','Pádel']].map(([k,t])=>
@@ -262,13 +266,14 @@ function render(){
   $('#menuDot').hidden=!due;
 }
 function renderMonth(){
-  const T=totals(month);
+  const T=totals(month),TT=totals(month,'tenis'),TP=totals(month,'padel');
   const pct=T.total>0?Math.round(T.paid/T.total*100):0;
   $('#sum').replaceChildren(
     h('div',null,h('div',{class:'k'},'Cobrado'),h('div',{class:'v paid'},eur.format(T.paid))),
     h('div',null,h('div',{class:'k'},'Por cobrar'),h('div',{class:'v pend'},eur.format(T.pend))),
     h('div',{class:'bar',role:'progressbar','aria-valuenow':pct,'aria-valuemin':0,'aria-valuemax':100,'aria-label':'Porcentaje cobrado'},h('i',{style:'width:'+pct+'%'})),
-    h('div',{class:'sub'},h('span',null,T.np+' de '+T.n+' alumnos al día'),h('span',null,'Total '+eur.format(T.total))));
+    h('div',{class:'sub'},h('span',null,T.np+' de '+T.n+' alumnos al día'),h('span',null,'Total '+eur.format(T.total))),
+    h('div',{class:'sub'},h('span',null,'Tenis + pádel: cobrado '+eur.format(TT.paid+TP.paid)),h('span',null,'por cobrar '+eur.format(TT.pend+TP.pend))));
   const all=monthStudents(month);
   const cnt={all:all.length,pend:all.filter(s=>!isPaid(s.id,month)).length,paid:all.filter(s=>isPaid(s.id,month)).length};
   $('#chips').replaceChildren(...[['all','Todos'],['pend','Pendientes'],['paid','Pagados']].map(([k,t])=>
@@ -278,21 +283,19 @@ function renderMonth(){
   const list=$('#list');list.replaceChildren();
   if(!db.students.length){
     list.append(h('div',{class:'empty'},h('h2',null,'Aún no hay alumnos'),h('p',null,'Crea tu primer alumno con su cuota. Se queda guardado para todos los meses.'),h('button',{class:'btn',onclick:()=>openStudent()},'Crear alumno')));
-  }else if(!all.length&&sport!=='all'){
-    list.append(h('div',{class:'empty'},h('h2',null,'Nadie de '+SPN[sport].toLowerCase()+' en '+label(month)),h('p',null,'Cambia el filtro de deporte o añade alumnos al mes.')));
   }else if(!all.length){
-    list.append(h('div',{class:'empty'},h('h2',null,'Nadie en '+label(month)+' todavía'),h('p',null,'Cuando un alumno te pague, pulsa «Añadir al mes» y búscalo por su nombre.'),h('button',{class:'btn',onclick:openPicker},'Añadir al mes')));
+    list.append(h('div',{class:'empty'},h('h2',null,'Nadie de '+SPN[msport()].toLowerCase()+' en '+label(month)+' todavía'),h('p',null,'Pulsa «Añadir al mes» y busca al alumno por su nombre: sirve para tenis y pádel desde aquí.'),h('button',{class:'btn',onclick:openPicker},'Añadir al mes')));
   }else if(!rows.length){
     list.append(h('div',{class:'empty'},h('h2',null,'Sin resultados'),h('p',null,q?'Nadie en este mes coincide con «'+query+'». Si aún no lo has añadido, usa «Añadir al mes».':(filter==='pend'?'No queda nadie por cobrar este mes.':'Nadie está marcado como pagado.'))));
   }else{
     for(const s of rows){
-      const p=isPaid(s.id,month),f=feeFor(s.id,month);
+      const p=isPaid(s.id,month),f=share(s,month),both=spOf(s).length>1;
       const chk=h('span',{class:'check'});chk.innerHTML=ICON.check;
       const ed=h('button',{class:'edit','aria-label':'Editar '+s.name,onclick:()=>openStudent(s.id)});ed.innerHTML=ICON.edit;
       list.append(h('div',{class:'row'+(p?' paid':'')},
         h('button',{class:'main','aria-pressed':String(p),'aria-label':s.name+', '+eur.format(f)+', '+(p?'pagado':'pendiente'),onclick:()=>toggle(s.id)},
           chk,
-          h('span',{class:'txt'},h('div',{class:'n'},h('span',{class:'nm'},s.name),badges(s)),h('div',{class:'s'},p?'Pagado':'Pendiente'+(s.phone?' · '+s.phone:''))),
+          h('span',{class:'txt'},h('div',{class:'n'},h('span',{class:'nm'},s.name),badges(s)),h('div',{class:'s'},(p?'Pagado':'Pendiente'+(s.phone?' · '+s.phone:''))+(both?' · mitad de '+eur.format(feeFor(s.id,month)):''))),
           h('span',{class:'amt'},eur.format(f))),
         ed));
     }
@@ -407,7 +410,7 @@ function openPicker(){
     if(!db.students.length)list.append(h('div',{class:'empty'},h('p',null,'Todavía no hay alumnos guardados. Crea el primero abajo.')));
     else if(!items.length)list.append(h('div',{class:'empty'},h('p',null,q?'Ningún alumno guardado coincide con «'+inp.value+'». Puedes crearlo abajo.':'Todos tus alumnos ya están en este mes.')));
     for(const s of items){
-      list.append(h('button',{class:'prow',onclick:()=>{addToMonth(s.id,addPaid);fill();render();toast(s.name+' añadido a '+label(month)+(addPaid?' (pagado)':' (pendiente)'))}},
+      list.append(h('button',{class:'prow',onclick:()=>{addToMonth(s.id,addPaid);fill();render();toast(s.name+' añadido a '+label(month)+(addPaid?' (pagado)':' (pendiente)')+' · '+spOf(s).map(k=>SPN[k]).join(' y '))}},
         h('span',{class:'txt'},h('div',{class:'n'},h('span',{class:'nm'},s.name),badges(s)),h('div',{class:'s'},s.phone||'Sin teléfono')),
         h('span',{class:'amt'},eur.format(feeFor(s.id,month)))));
     }
@@ -430,7 +433,7 @@ function openStudent(id){
   const fwd=h('input',{type:'checkbox',id:'fFwd',checked:true});
   const addM=h('input',{type:'checkbox',id:'fAdd',checked:true});
   const paidC=h('input',{type:'checkbox',id:'fPaid',checked:true});
-  let sel=s&&s.sports?s.sports.slice():[];
+  let sel=s&&s.sports?s.sports.slice():((view==='tenis'||view==='padel')?[view]:[]);
   const sbtn=k=>{const b=h('button',{type:'button','aria-pressed':String(sel.includes(k))},SPN[k]);b.onclick=()=>{sel=sel.includes(k)?sel.filter(x=>x!==k):sel.concat(k);b.setAttribute('aria-pressed',String(sel.includes(k)))};return b};
   const sportFld=h('div',{class:'fld'},h('label',null,'Deporte (puedes elegir los dos)'),h('div',{class:'seg multi',style:'margin:0'},sbtn('tenis'),sbtn('padel')));
   const body=[
@@ -561,7 +564,7 @@ function openMenu(){
       paste,pasteGo,file,
       h('div',{id:'restoreBox',class:'acts'}),
       rmsg),
-    h('hr'),h('div',{class:'hint',style:'text-align:center'},'IG Tennis · versión 8')
+    h('hr'),h('div',{class:'hint',style:'text-align:center'},'IG Tennis · versión 9')
   );
 }
 
@@ -572,8 +575,9 @@ $('#today').onclick=()=>{month=mkey(new Date());render()};
 $('#q').addEventListener('input',e=>{query=e.target.value;render()});
 $('#q').addEventListener('input',()=>{$('#qx').hidden=!$('#q').value});
 $('#qx').onclick=()=>{const q=$('#q');q.value='';q.dispatchEvent(new Event('input',{bubbles:true}));$('#qx').hidden=true;q.focus()};
-$('#fab').onclick=()=>view==='month'?openPicker():view==='bonos'?openBono():openStudent();
-$('#tabMonth').onclick=()=>setView('month');
+$('#fab').onclick=()=>(view==='tenis'||view==='padel')?openPicker():view==='bonos'?openBono():openStudent();
+$('#tabTenis').onclick=()=>setView('tenis');
+$('#tabPadel').onclick=()=>setView('padel');
 $('#tabAll').onclick=()=>setView('all');
 $('#tabBonos').onclick=()=>setView('bonos');
 $('#tabHoras').onclick=()=>setView('horas');
