@@ -117,7 +117,8 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0 0}
 .big .k{font-size:13px;opacity:.85}.big .m{font:700 30px var(--head);font-variant-numeric:tabular-nums;margin:2px 0}.big .h{font-size:14px;opacity:.9}
 .big+.big{background:var(--surface);color:var(--fg);border:1px solid var(--line)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(30px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;max-width:90%;text-align:center}
-</style></head><body>
+html.emb #menuBtn{display:none}
+</style><script>try{if(window.parent!==window)document.documentElement.classList.add('emb')}catch(e){}</script></head><body>
 <div class="wrap">
   <div class="brand">
     <h1><span class="ball" aria-hidden="true"></span>Horas entrenadores</h1>
@@ -485,7 +486,7 @@ function openMenu(){
       h('button',{class:'btn ghost block',onclick:()=>file.click()},'Elegir archivo de copia'),
       h('button',{class:'btn ghost block',onclick:()=>{paste.hidden=!paste.hidden;pasteGo.hidden=paste.hidden}},'Pegar texto de copia'),
       paste,pasteGo,file,box,rmsg),
-    h('hr'),h('div',{class:'hint',style:'text-align:center'},'Horas IG · versión 3'));
+    h('hr'),h('div',{class:'hint',style:'text-align:center'},'Horas IG · versión 4'));
 }
 
 /* eventos */
@@ -494,7 +495,7 @@ $('#tabPay').onclick=()=>{view='pay';render()};
 $('#prev').onclick=()=>{cur.m--;if(cur.m<0){cur.m=11;cur.y--}render()};
 $('#next').onclick=()=>{cur.m++;if(cur.m>11){cur.m=0;cur.y++}render()};
 $('#today').onclick=()=>{const n=new Date();cur={y:n.getFullYear(),m:n.getMonth()};render()};
-$('#menuBtn').onclick=openMenu;
+$('#menuBtn').onclick=openMenu;window.openMenu=openMenu;
 $('#scrim').addEventListener('click',e=>{if(e.target.id==='scrim')closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#scrim').hidden)closeSheet()});
 load();render();
