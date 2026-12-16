@@ -319,7 +319,7 @@ function renderMonth(){
       list.append(h('div',{class:'row'+(p?' paid':'')},
         h('button',{class:'main','aria-pressed':String(p),'aria-label':s.name+', '+eur.format(f)+', '+(p?'pagado':'pendiente'),onclick:()=>toggle(s.id)},
           chk,
-          h('span',{class:'txt'},h('div',{class:'n'},h('span',{class:'nm'},s.name),badges(s)),h('div',{class:'s'},(p?'Pagado':'Pendiente'+(s.phone?' · '+s.phone:''))+(both?' · mitad de '+eur.format(feeFor(s.id,month)):''))),
+          h('span',{class:'txt'},h('div',{class:'n'},h('span',{class:'nm'},s.name),badges(s)),h('div',{class:'s'},(p?'Pagado':'Pendiente'+(s.phone?' · '+s.phone:''))+(s.fam?' · familia '+s.fam:'')+(both?' · mitad de '+eur.format(feeFor(s.id,month)):''))),
           h('span',{class:'amt'},eur.format(f))),
         h('button',{class:'edit wa','aria-label':(p?'Enviar recibo a ':'Recordar pago a ')+s.name,onclick:()=>openWa(s.id)},(()=>{const i=h('span');i.innerHTML=WA_ICON;return i})()),
         ed));
@@ -389,26 +389,42 @@ function deporteTxt(s){return spOf(s).map(k=>SPN[k].toLowerCase()).join(' y ')}
 function remindText(s){return 'Hola '+first(s.name)+', te escribo de IG Tennis Academy. Te recuerdo que está pendiente la cuota de '+deporteTxt(s)+' de '+label(month).toLowerCase()+' ('+eur.format(feeFor(s.id,month))+'). ¡Gracias! 🎾'}
 function receiptText(s){return 'Hola '+first(s.name)+', te envío el recibo de la cuota de '+deporteTxt(s)+' de '+label(month).toLowerCase()+' ('+eur.format(feeFor(s.id,month))+'). ¡Gracias! 🎾'}
 function receiptNo(s,m){const i=db.students.findIndex(x=>x.id===s.id)+1;return 'R-'+m.replace('-','')+'-'+String(i).padStart(3,'0')}
-function receiptCanvas(s,m){
-  const W=1240,H=1754,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+function rctx(s,m,ids){
+  const k=s.fam?norm(s.fam):'';let mem=[s];
+  if(k){mem=db.students.filter(x=>x.fam&&norm(x.fam)===k&&inMonth(x.id,m)&&(ids?ids.includes(x.id):isPaid(x.id,m)));if(!mem.some(x=>x.id===s.id))mem.push(s)}
+  mem.sort(byName);
+  const items=mem.map(x=>({name:x.name,c:deporteTxt(x),amt:feeFor(x.id,m)}));
+  const total=Math.round(items.reduce((a,b)=>a+b.amt,0)*100)/100;
+  return {s,m,fam:mem.length>1?s.fam:'',items,total,no:receiptNo(mem[0],m),phone:s.phone||(mem.find(x=>x.phone)||{}).phone||'',ids:mem.map(x=>x.id)}}
+function joinNames(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' y '+a[a.length-1]}
+function receiptCanvas(R){
+  const m=R.m,s=R.s,W=1240,H=1754,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   const G='#2C4A33',INK='#16241A',MU='#5B6B5F',F='system-ui,-apple-system,Helvetica,Arial,sans-serif';
   const sp=(t,px,y,xx,al,sp)=>{let w=0;for(const ch of t)w+=x.measureText(ch).width+sp;w-=sp;let p=al==='c'?xx-w/2:al==='r'?xx-w:xx;for(const ch of t){x.fillText(ch,p,y);p+=x.measureText(ch).width+sp}};
   x.fillStyle=G;x.fillRect(0,0,W,H);
-  const L=94,R=W-94,T=94,B=H-94;
-  x.save();x.beginPath();x.roundRect?x.roundRect(L,T,R-L,B-T,44):x.rect(L,T,R-L,B-T);x.clip();
-  x.fillStyle='#fff';x.fillRect(L,T,R-L,B-T);
-  x.fillStyle=G;x.fillRect(L,T,R-L,440);x.fillStyle='#C9E265';x.fillRect(L,T+440,R-L,9);
+  const L=94,Rr=W-94,T=94,B=H-94;
+  x.save();x.beginPath();x.roundRect?x.roundRect(L,T,Rr-L,B-T,44):x.rect(L,T,Rr-L,B-T);x.clip();
+  x.fillStyle='#fff';x.fillRect(L,T,Rr-L,B-T);
+  x.fillStyle=G;x.fillRect(L,T,Rr-L,440);x.fillStyle='#C9E265';x.fillRect(L,T+440,Rr-L,9);
   const lg=document.getElementById('rcLogo');if(lg&&lg.complete&&lg.naturalWidth)x.drawImage(lg,W/2-235,T+8,470,428);
   x.restore();
   x.textBaseline='alphabetic';x.fillStyle=INK;x.font='700 47px '+F;sp('RECIBO',47,T+440+9+110,W/2,'c',9);
-  x.fillStyle=MU;x.font='400 25px '+F;x.textAlign='center';x.fillText('Nº '+receiptNo(s,m)+' · '+fmtDay(todayIso(),true),W/2,T+440+9+170);x.textAlign='left';
-  const rows=[['Alumno',s.name],['Concepto','Cuota mensual de '+deporteTxt(s)],['Periodo',label(m).charAt(0).toUpperCase()+label(m).slice(1)]];
-  const IL=L+88,IR=R-88;x.setLineDash([10,8]);x.strokeStyle='#DCE5DD';x.lineWidth=3;
-  rows.forEach((r,i)=>{const y=T+449+270+i*112;x.fillStyle=MU;x.font='400 25px '+F;sp(r[0].toUpperCase(),25,y,IL,'l',3);x.fillStyle=INK;x.font='600 34px '+F;x.textAlign='right';x.fillText(r[1],IR,y);x.textAlign='left';x.beginPath();x.moveTo(IL,y+32);x.lineTo(IR,y+32);x.stroke()});
+  x.fillStyle=MU;x.font='400 25px '+F;x.textAlign='center';x.fillText('Nº '+R.no+' · '+fmtDay(todayIso(),true),W/2,T+440+9+170);x.textAlign='left';
+  const per=label(m).charAt(0).toUpperCase()+label(m).slice(1);
+  const grp=R.items.length>1;
+  const rows=grp?[['Familia',R.fam],['Periodo',per]].concat(R.items.map(i=>[i.name+' · '+i.c,eur.format(i.amt)])):[['Alumno',s.name],['Concepto','Cuota mensual de '+deporteTxt(s)],['Periodo',per]];
+  const rh=Math.min(112,Math.floor(500/rows.length));
+  const IL=L+88,IR=Rr-88;x.setLineDash([10,8]);x.strokeStyle='#DCE5DD';x.lineWidth=3;
+  const y0=T+449+250;
+  rows.forEach((r,i)=>{const y=y0+i*rh;const item=grp&&i>=2;
+    x.fillStyle=item?INK:MU;x.font=(item?'600 30px ':'400 25px ')+F;
+    if(item){x.textAlign='left';x.fillText(r[0],IL,y)}else sp(r[0].toUpperCase(),25,y,IL,'l',3);
+    x.fillStyle=INK;x.font='600 '+(item?30:34)+'px '+F;x.textAlign='right';x.fillText(r[1],IR,y);x.textAlign='left';
+    x.beginPath();x.moveTo(IL,y+rh*.3);x.lineTo(IR,y+rh*.3);x.stroke()});
   x.setLineDash([]);
-  const by=T+449+270+3*112+10;x.fillStyle='#F1F6EE';x.beginPath();x.roundRect?x.roundRect(IL,by,IR-IL,250,32):x.rect(IL,by,IR-IL,250);x.fill();
-  x.fillStyle=MU;x.font='400 24px '+F;sp('IMPORTE',24,by+78,IL+46,'l',3);
-  x.fillStyle=G;x.font='700 124px '+F;x.fillText(eur.format(feeFor(s.id,m)),IL+46,by+200);
+  const by=y0+rows.length*rh+10;x.fillStyle='#F1F6EE';x.beginPath();x.roundRect?x.roundRect(IL,by,IR-IL,250,32):x.rect(IL,by,IR-IL,250);x.fill();
+  x.fillStyle=MU;x.font='400 24px '+F;sp(grp?'TOTAL':'IMPORTE',24,by+78,IL+46,'l',3);
+  x.fillStyle=G;x.font='700 124px '+F;x.fillText(eur.format(R.total),IL+46,by+200);
   x.save();x.translate(IR-175,by+125);x.rotate(-8*Math.PI/180);x.strokeStyle='#1B7F4F';x.fillStyle='#1B7F4F';x.lineWidth=8;x.beginPath();x.roundRect?x.roundRect(-140,-45,280,90,18):x.rect(-140,-45,280,90);x.stroke();x.font='800 46px '+F;sp('PAGADO',46,16,0,'c',5);x.restore();
   x.fillStyle=MU;x.font='400 25px '+F;x.textAlign='center';x.fillText('Gracias por confiar en IG Tennis Academy',W/2,B-52);x.textAlign='left';
   return c}
@@ -427,29 +443,53 @@ function pdfFromJpeg(jpg,w,h){
   for(let i=1;i<=5;i++)push(String(offs[i]).padStart(10,'0')+' 00000 n \n');
   push('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF');
   const out=new Uint8Array(len);let p=0;parts.forEach(b=>{out.set(b,p);p+=b.length});return out}
-function receiptPdf(s,m){
-  const c=receiptCanvas(s,m);const d=c.toDataURL('image/jpeg',.92).split(',')[1];const bin=atob(d),jpg=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)jpg[i]=bin.charCodeAt(i);
+function receiptPdf(R){
+  const c=receiptCanvas(R);const d=c.toDataURL('image/jpeg',.92).split(',')[1];const bin=atob(d),jpg=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)jpg[i]=bin.charCodeAt(i);
   const bytes=pdfFromJpeg(jpg,c.width,c.height);
-  const nm='Recibo '+s.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9 ]/g,'').trim()+' '+m+'.pdf';
+  const nm='Recibo '+(R.fam||R.s.name).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9 ]/g,'').trim()+' '+R.m+'.pdf';
   return new File([bytes],nm,{type:'application/pdf'})}
-async function sendReceipt(s,text){
-  const f=receiptPdf(s,month);
+async function sendReceipt(R,text){
+  const f=receiptPdf(R);
   try{
     if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text});return}
   }catch(e){if(e&&e.name==='AbortError')return}
-  dlFile(f);waOpen(s.phone,text);toast('Recibo descargado. Adjúntalo en el chat de WhatsApp')}
+  dlFile(f);waOpen(R.phone,text);toast('Recibo descargado. Adjúntalo en el chat de WhatsApp')}
 function dlFile(f){const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+const PUB='https://iggollo1210.github.io/Tennis-Academy/';
+function autoOn(){try{return localStorage.getItem('wa-auto')!=='0'}catch(e){return true}}
+function reciboUrl(R){
+  const q=new URLSearchParams({p:R.m,r:R.no,f:todayIso()});
+  if(R.items.length>1){q.set('n',R.fam);R.items.forEach(i=>q.append('a',[i.name,i.c,i.amt].join('|')))}
+  else{q.set('n',R.s.name);q.set('c','Cuota mensual de '+R.items[0].c);q.set('i',String(R.total))}
+  return PUB+'recibo.html?'+q.toString()}
+function reciboMsg(R){
+  const m=R.m,quien=R.items.length>1?'de '+label(m).toLowerCase()+' de '+joinNames(R.items.map(i=>first(i.name)))+' (total '+eur.format(R.total)+')':'de la cuota de '+R.items[0].c+' de '+label(m).toLowerCase()+' ('+eur.format(R.total)+')';
+  return 'Hola '+first(R.s.name)+', hemos recibido el pago '+quien+'. Aquí tienes tu recibo: '+reciboUrl(R)+' ¡Gracias! 🎾 IG Tennis Academy'}
+function autoRecibo(id,ids){
+  if(!autoOn())return;const s=db.students.find(x=>x.id===id);if(!s)return;
+  const R=rctx(s,month,ids);
+  if(!waPhone(R.phone)){toast('Pagado. Sin teléfono: no se envió el recibo');return}
+  waOpen(R.phone,reciboMsg(R))}
+function famPend(s){const k=s.fam?norm(s.fam):'';return k?db.students.filter(x=>x.id!==s.id&&x.fam&&norm(x.fam)===k&&inMonth(x.id,month)&&!isPaid(x.id,month)):[]}
+function askFam(s,pend){
+  const names=pend.map(x=>first(x.name)),tot=pend.reduce((a,x)=>a+feeFor(x.id,month),0);
+  openSheet(h('h2',null,'Familia '+s.fam,h('button',{class:'iconbtn',onclick:closeSheet,'aria-label':'Cerrar'},'✕')),
+    h('div',{class:'hint'},first(s.name)+' está marcado como pagado. Aún faltan '+joinNames(names)+' ('+eur.format(tot)+'). ¿Marco también a '+(pend.length>1?'los demás':names[0])+' y envío un solo recibo?'),
+    h('div',{class:'acts'},
+      h('button',{class:'btn block',onclick:()=>{const m=db.paid[month]=db.paid[month]||{};pend.forEach(x=>m[x.id]=1);save();closeSheet();render();autoRecibo(s.id,[s.id].concat(pend.map(x=>x.id)))}},'Sí, marcar a los '+(pend.length+1)+' y enviar un solo recibo'),
+      h('button',{class:'btn ghost block',onclick:()=>{closeSheet();autoRecibo(s.id,[s.id])}},'Solo a '+first(s.name))))}
 function openWa(id){
   const s=db.students.find(x=>x.id===id);if(!s)return;const p=isPaid(id,month);
+  const R=rctx(s,month);
   const ta=h('textarea',{id:'waText',rows:'4',style:'width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:inherit'});
-  ta.value=p?receiptText(s):remindText(s);
+  ta.value=p?reciboMsg(R):remindText(s);
   const acts=h('div',{class:'acts'});
   if(!p)acts.append(h('button',{class:'btn block',onclick:()=>{waOpen(s.phone,ta.value);closeSheet()}},'Abrir WhatsApp con el recordatorio'));
-  else{acts.append(h('button',{class:'btn block',onclick:()=>sendReceipt(s,ta.value)},'Enviar recibo PDF por WhatsApp'));
-    acts.append(h('button',{class:'btn ghost block',onclick:()=>{waOpen(s.phone,ta.value);closeSheet()}},'Solo mensaje, sin PDF'));
-    acts.append(h('button',{class:'btn ghost block',onclick:()=>dlFile(receiptPdf(s,month))},'Descargar recibo PDF'))}
-  openSheet(h('h2',null,p?'Recibo de '+first(s.name):'Recordar a '+first(s.name),h('button',{class:'iconbtn',onclick:closeSheet,'aria-label':'Cerrar'},'✕')),
-    h('div',{class:'hint'},(s.phone?'Se enviará al '+s.phone+'. ':'Este alumno no tiene teléfono: elegirás el contacto en WhatsApp. ')+'Puedes cambiar el mensaje antes de enviar.'),ta,acts)}
+  else{acts.append(h('button',{class:'btn block',onclick:()=>{waOpen(R.phone,ta.value);closeSheet()}},'Enviar recibo por WhatsApp (enlace)'));
+    acts.append(h('button',{class:'btn ghost block',onclick:()=>sendReceipt(R,'Recibo de '+(R.fam||R.s.name)+' · '+label(month))},'Adjuntar PDF (elegir contacto)'));
+    acts.append(h('button',{class:'btn ghost block',onclick:()=>dlFile(receiptPdf(R))},'Descargar recibo PDF'))}
+  openSheet(h('h2',null,p?'Recibo de '+(R.fam?'familia '+R.fam:first(s.name)):'Recordar a '+first(s.name),h('button',{class:'iconbtn',onclick:closeSheet,'aria-label':'Cerrar'},'✕')),
+    h('div',{class:'hint'},(R.phone?'Se enviará al '+R.phone+'. ':'Sin teléfono: elegirás el contacto en WhatsApp. ')+(R.items.length>1?'Un solo recibo con '+R.items.length+' alumnos. ':'')+'Puedes cambiar el mensaje antes de enviar.'),ta,acts)}
 const waDone=new Set();
 function openWaAll(){
   const pend=monthStudents(month).filter(s=>!isPaid(s.id,month));
@@ -592,14 +632,16 @@ function openBono(id){
 function renewBono(id){const b=db.bonos.find(x=>x.id===id);if(!b)return;db.bonos.push({id:uid(),name:b.name,phone:b.phone||'',created:todayIso(),classes:[]});save();render();toast('Nuevo bono de '+BONO+' clases para '+b.name)}
 function toggle(id){
   const m=db.paid[month]=db.paid[month]||{};
+  const nowPaid=!m[id];
   if(m[id])delete m[id];else m[id]=1;
   save();render();
+  if(nowPaid){const st=db.students.find(x=>x.id===id),pend=st?famPend(st):[];if(pend.length)askFam(st,pend);else autoRecibo(id,[id])}
   if(saveFailed)toast('No se pudo guardar en este navegador. Haz una copia de seguridad ya.');
 }
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
 
 /* Hojas */
-function openSheet(...kids){const s=$('#sheet');s.replaceChildren(...kids);$('#scrim').hidden=false;s.scrollTop=0}
+function openSheet(...kids){const s=$('#sheet');s.replaceChildren(...kids.filter(Boolean));$('#scrim').hidden=false;s.scrollTop=0}
 function closeSheet(){$('#scrim').hidden=true;$('#sheet').replaceChildren()}
 function field(id,lab,attrs){return h('div',{class:'fld'},h('label',{for:id},lab),h('input',Object.assign({id},attrs)))}
 
@@ -633,14 +675,14 @@ function openPicker(){
   fill();
 }
 
-function openStudent(id){
+function openStudent(id,pre){pre=pre||{};
   const s=id?db.students.find(x=>x.id===id):null;
   const fee=s?feeFor(s.id,month):'';
   const msg=h('div',{class:'msg err',role:'alert'});
   const fwd=h('input',{type:'checkbox',id:'fFwd',checked:true});
   const addM=h('input',{type:'checkbox',id:'fAdd',checked:true});
   const paidC=h('input',{type:'checkbox',id:'fPaid',checked:true});
-  let sel=s&&s.sports?s.sports.slice():((view==='tenis'||view==='padel')?[view]:[]);
+  let sel=s&&s.sports?s.sports.slice():(pre.sports?pre.sports.slice():((view==='tenis'||view==='padel')?[view]:[]));
   const sbtn=k=>{const b=h('button',{type:'button','aria-pressed':String(sel.includes(k))},SPN[k]);b.onclick=()=>{sel=sel.includes(k)?sel.filter(x=>x!==k):sel.concat(k);b.setAttribute('aria-pressed',String(sel.includes(k)))};return b};
   const sportFld=h('div',{class:'fld'},h('label',null,'Deporte (puedes elegir los dos)'),h('div',{class:'seg multi',style:'margin:0'},sbtn('tenis'),sbtn('padel')));
   const body=[
@@ -649,7 +691,15 @@ function openStudent(id){
     sportFld,
     field('fFee','Cuota de '+label(month)+' (€)',{type:'text',inputmode:'decimal',value:fee===''?'':String(fee).replace('.',','),placeholder:'Ej. 45'}),
     s?h('label',{class:'chk'},fwd,'Aplicar también a los meses siguientes'):null,
-    field('fPhone','Teléfono (opcional)',{type:'tel',value:s?(s.phone||''):'',placeholder:'600 000 000'}),
+    field('fPhone','Teléfono (opcional)',{type:'tel',value:s?(s.phone||''):(pre.phone||''),placeholder:'600 000 000'}),
+    (()=>{const dl=h('datalist',{id:'famList'});[...new Set(db.students.map(x=>x.fam).filter(Boolean))].forEach(f=>dl.append(h('option',{value:f})));const f=field('fFam','Familia (opcional): un solo recibo para todos',{type:'text',list:'famList',value:s?(s.fam||''):(pre.fam||''),placeholder:'Ej. García',autocomplete:'off'});f.append(dl);return f})(),
+    (()=>{const others=db.students.filter(x=>!s||x.id!==s.id).sort(byName);if(!others.length)return null;
+      const f0=s?(s.fam||''):(pre.fam||'');
+      const box=h('div',{class:'fld'},h('label',null,'Añadir alumnos que ya tienes a esta familia'));
+      const lst=h('div',{id:'famMem',style:'max-height:190px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)'});
+      others.forEach(x=>{const cb=h('input',{type:'checkbox',value:x.id,checked:!!(f0&&x.fam&&norm(x.fam)===norm(f0))});
+        lst.append(h('label',{class:'chk',style:'padding:10px 12px;margin:0;border-bottom:1px solid var(--line)'},cb,x.name+(x.fam&&norm(x.fam)!==norm(f0)?' (familia '+x.fam+')':'')))});
+      box.append(lst);return box})(),
     s?null:h('label',{class:'chk'},addM,'Añadir a '+label(month)),
     s?null:h('label',{class:'chk'},paidC,'Ya ha pagado'),
     msg
@@ -663,19 +713,28 @@ function openStudent(id){
     if(!inM&&addM.checked)kids.push(h('button',{class:'btn ghost block',onclick:()=>{addToMonth(dup.id,paidC.checked);save();closeSheet();render();toast(dup.name+' añadido a '+label(month))}},'No, solo añadir el que ya existe a '+label(month)));
     kids.push(h('button',{class:'btn ghost block',onclick:back},'No, cancelar'));
     acts.replaceChildren(...kids)};
-  acts.append(h('button',{class:'btn block',onclick:()=>{
-    const name=$('#fName').value.trim(),f=num($('#fFee').value),phone=$('#fPhone').value.trim();
+  let again=false;
+  const mainBtn=h('button',{class:'btn block',onclick:()=>{
+    const ag=again;again=false;
+    const name=$('#fName').value.trim(),f=num($('#fFee').value);let phone=$('#fPhone').value.trim();const memIds=[...document.querySelectorAll('#famMem input:checked')].map(i=>i.value);let fam=$('#fFam').value.trim();if(!fam&&memIds.length){const w=name.split(/\s+/);fam=w[w.length-1]}if(ag&&!fam){const w=name.split(/\s+/);fam=w[w.length-1]}
+    if(fam&&!phone){const o=db.students.find(x=>x.fam&&norm(x.fam)===norm(fam)&&x.phone&&x.id!==(s&&s.id));if(o)phone=o.phone}
     if(!name){msg.textContent='Escribe el nombre del alumno.';return}
     if(!sel.length){msg.textContent='Elige tenis, pádel o los dos.';return}
     if(f===null){msg.textContent='Escribe una cuota válida, por ejemplo 45 o 37,50.';return}
     const go=()=>{
-      if(s){s.name=name;s.phone=phone;s.sports=sel;setFee(s.id,month,f,fwd.checked)}
-      else{const n={id:uid(),name,phone,sports:sel,start:month};db.students.push(n);setFee(n.id,month,f,true);if(addM.checked)addToMonth(n.id,paidC.checked)}
-      save();closeSheet();render();toast(s?'Cambios guardados':'Alumno guardado')};
+      if(s){s.name=name;s.phone=phone;s.sports=sel;if(fam)s.fam=fam;else delete s.fam;setFee(s.id,month,f,fwd.checked)}
+      else{const n={id:uid(),name,phone,sports:sel,start:month};if(fam)n.fam=fam;db.students.push(n);setFee(n.id,month,f,true);if(addM.checked)addToMonth(n.id,paidC.checked)}
+      {const f0=s?(s.fam||''):'';const me=s||db.students[db.students.length-1];
+        db.students.forEach(x=>{if(x===me)return;
+          if(memIds.includes(x.id)){x.fam=fam;if(!x.phone&&phone)x.phone=phone}
+          else if(s&&f0&&x.fam&&norm(x.fam)===norm(f0)&&norm(fam)===norm(f0))delete x.fam})}
+      save();render();if(ag&&!s){openStudent(null,{fam,phone,sports:sel});toast('Guardado. Añade al siguiente de la familia '+fam);return}closeSheet();toast(s?'Cambios guardados':'Alumno guardado')};
     const dup=s?null:db.students.find(x=>norm(x.name)===norm(name));
     if(dup){askDup(dup,go);return}
     go();
-  }},s?'Guardar cambios':'Guardar alumno'));
+  }},s?'Guardar cambios':'Guardar alumno');
+  acts.append(mainBtn);
+  if(!s)acts.append(h('button',{class:'btn ghost block',onclick:()=>{again=true;mainBtn.click()}},'Guardar y añadir otro de la familia'));
   if(s){
     const swap=(txt,label,danger,fn)=>{acts.replaceChildren(h('div',{class:'hint'},txt),h('button',{class:'btn'+(danger?' danger':'')+' block',onclick:fn},label),h('button',{class:'btn ghost block',onclick:()=>openStudent(id)},'Cancelar'))};
     if(inMonth(s.id,month)){
@@ -699,7 +758,7 @@ function snapshot(){return JSON.stringify(db,null,1)}
 function applyImport(text,msg){
   let o;try{o=JSON.parse(text)}catch(e){msg.className='msg err';msg.textContent='Ese texto no es una copia válida.';return false}
   if(!o||!Array.isArray(o.students)||typeof (o.fees||{})!=='object'){msg.className='msg err';msg.textContent='Ese archivo no parece una copia de Cobros Tenis.';return false}
-  const clean=o.students.filter(s=>s&&typeof s.id==='string'&&typeof s.name==='string').map(s=>({id:s.id,name:s.name,phone:s.phone||'',sports:Array.isArray(s.sports)?s.sports.filter(x=>x==='tenis'||x==='padel'):[],start:s.start||month,end:s.end||null}));
+  const clean=o.students.filter(s=>s&&typeof s.id==='string'&&typeof s.name==='string').map(s=>({id:s.id,name:s.name,phone:s.phone||'',sports:Array.isArray(s.sports)?s.sports.filter(x=>x==='tenis'||x==='padel'):[],start:s.start||month,end:s.end||null,fam:typeof s.fam==='string'?s.fam:''}));
   db={v:2,students:clean,fees:o.fees||{},paid:o.paid||{},members:o.members||null,bonos:cleanBonos(o.bonos),lastBackup:db.lastBackup};
   migrate();save();return true;
 }
@@ -730,6 +789,9 @@ function openMenu(){
 
   openSheet(
     h('h2',null,'Opciones',h('button',{class:'iconbtn',onclick:closeSheet,'aria-label':'Cerrar'},'✕')),
+    h('h3',null,'Recibo por WhatsApp'),
+    h('label',{class:'chk'},h('input',{type:'checkbox',id:'waAuto',checked:autoOn(),onchange:e=>{try{localStorage.setItem('wa-auto',e.target.checked?'1':'0')}catch(_){}}}),'Al marcar «pagado», abrir WhatsApp con el recibo'),
+    h('div',{class:'hint'},'Se abre el chat del alumno con el mensaje y el enlace al recibo; tú solo das a enviar. Si no tiene teléfono, no se abre nada.'),
     h('h3',null,'Cuota del mes para todos'),
     h('div',{class:'hint'},'Pon la misma cuota a todos los alumnos que están en '+label(month)+'.'),
     field('bFee','Cuota (€)',{type:'text',inputmode:'decimal',placeholder:'Ej. 50'}),
@@ -771,7 +833,7 @@ function openMenu(){
       paste,pasteGo,file,
       h('div',{id:'restoreBox',class:'acts'}),
       rmsg),
-    h('hr'),h('div',{class:'hint',style:'text-align:center'},'IG Tennis · versión 15')
+    h('hr'),h('div',{class:'hint',style:'text-align:center'},'IG Tennis · versión 18')
   );
 }
 
