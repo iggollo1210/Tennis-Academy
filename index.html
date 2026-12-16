@@ -143,6 +143,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0 0}
 .bwrap{position:relative;overflow:hidden;border-radius:14px;margin-bottom:10px;background:#C62828}
 .bwrap>.bono,.bwrap>.hit{margin-bottom:0;position:relative;transition:transform .2s;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .bdel{position:absolute;right:0;top:0;bottom:0;width:88px;background:#C62828;color:#fff;font-weight:700}
+.cw{position:relative}.cw>input,.cw>textarea{padding-right:42px}.cx{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;border:0;background:var(--line);color:var(--muted);font-size:13px;display:grid;place-items:center;padding:0}.cx[hidden]{display:none}.cw.ta .cx{top:8px;transform:none}
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.kpis.two{margin-bottom:6px}
 .kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px}
 .scard .kpi{background:var(--bg)}
@@ -641,7 +642,16 @@ function toggle(id){
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
 
 /* Hojas */
-function openSheet(...kids){const s=$('#sheet');s.replaceChildren(...kids.filter(Boolean));$('#scrim').hidden=false;s.scrollTop=0}
+function addClears(root){
+  root.querySelectorAll('input,textarea').forEach(el=>{
+    const t=(el.type||'').toLowerCase();if(el.tagName==='INPUT'&&!['text','tel','search','email','url',''].includes(t))return;
+    if(el.id==='q'||el.closest('.cw')||el.hidden)return;
+    const w=h('div',{class:'cw'+(el.tagName==='TEXTAREA'?' ta':'')});el.replaceWith(w);w.append(el);
+    const b=h('button',{type:'button',class:'cx',hidden:!el.value,'aria-label':'Borrar todo el texto'},'✕');
+    b.addEventListener('pointerdown',e=>e.preventDefault());
+    b.addEventListener('click',()=>{el.value='';el.dispatchEvent(new Event('input',{bubbles:true}));b.hidden=true;el.focus()});
+    el.addEventListener('input',()=>{b.hidden=!el.value});w.append(b)})}
+function openSheet(...kids){const s=$('#sheet');s.replaceChildren(...kids.filter(Boolean));addClears(s);$('#scrim').hidden=false;s.scrollTop=0}
 function closeSheet(){$('#scrim').hidden=true;$('#sheet').replaceChildren()}
 function field(id,lab,attrs){return h('div',{class:'fld'},h('label',{for:id},lab),h('input',Object.assign({id},attrs)))}
 
@@ -691,8 +701,8 @@ function openStudent(id,pre){pre=pre||{};
     sportFld,
     field('fFee','Cuota de '+label(month)+' (€)',{type:'text',inputmode:'decimal',value:fee===''?'':String(fee).replace('.',','),placeholder:'Ej. 45'}),
     s?h('label',{class:'chk'},fwd,'Aplicar también a los meses siguientes'):null,
-    field('fPhone','Teléfono (opcional)',{type:'tel',value:s?(s.phone||''):(pre.phone||''),placeholder:'600 000 000'}),
-    (()=>{const dl=h('datalist',{id:'famList'});[...new Set(db.students.map(x=>x.fam).filter(Boolean))].forEach(f=>dl.append(h('option',{value:f})));const f=field('fFam','Familia (opcional): un solo recibo para todos',{type:'text',list:'famList',value:s?(s.fam||''):(pre.fam||''),placeholder:'Ej. García',autocomplete:'off'});f.append(dl);return f})(),
+    field('fPhone','Teléfono (opcional)',{type:'tel',name:'tel-alumno',autocomplete:'off',value:s?(s.phone||''):(pre.phone||''),placeholder:'600 000 000'}),
+    (()=>{const dl=h('datalist',{id:'famList'});[...new Set(db.students.map(x=>x.fam).filter(Boolean))].forEach(f=>dl.append(h('option',{value:f})));const f=field('fGrp','Agrupar recibos (opcional): nombre de la familia',{type:'text',list:'famList',name:'grp-recibo',autocomplete:'off',autocorrect:'off',spellcheck:'false','data-lpignore':'true','data-form-type':'other',value:s?(s.fam||''):(pre.fam||''),placeholder:'Ej. García',autocomplete:'off'});f.append(dl);return f})(),
     (()=>{const others=db.students.filter(x=>!s||x.id!==s.id).sort(byName);if(!others.length)return null;
       const f0=s?(s.fam||''):(pre.fam||'');
       const box=h('div',{class:'fld'},h('label',null,'Añadir alumnos que ya tienes a esta familia'));
@@ -716,7 +726,7 @@ function openStudent(id,pre){pre=pre||{};
   let again=false;
   const mainBtn=h('button',{class:'btn block',onclick:()=>{
     const ag=again;again=false;
-    const name=$('#fName').value.trim(),f=num($('#fFee').value);let phone=$('#fPhone').value.trim();const memIds=[...document.querySelectorAll('#famMem input:checked')].map(i=>i.value);let fam=$('#fFam').value.trim();if(!fam&&memIds.length){const w=name.split(/\s+/);fam=w[w.length-1]}if(ag&&!fam){const w=name.split(/\s+/);fam=w[w.length-1]}
+    const name=$('#fName').value.trim(),f=num($('#fFee').value);let phone=$('#fPhone').value.trim();const memIds=[...document.querySelectorAll('#famMem input:checked')].map(i=>i.value);let fam=$('#fGrp').value.trim();if(!fam&&memIds.length){const w=name.split(/\s+/);fam=w[w.length-1]}if(ag&&!fam){const w=name.split(/\s+/);fam=w[w.length-1]}
     if(fam&&!phone){const o=db.students.find(x=>x.fam&&norm(x.fam)===norm(fam)&&x.phone&&x.id!==(s&&s.id));if(o)phone=o.phone}
     if(!name){msg.textContent='Escribe el nombre del alumno.';return}
     if(!sel.length){msg.textContent='Elige tenis, pádel o los dos.';return}
@@ -833,7 +843,7 @@ function openMenu(){
       paste,pasteGo,file,
       h('div',{id:'restoreBox',class:'acts'}),
       rmsg),
-    h('hr'),h('div',{class:'hint',style:'text-align:center'},'IG Tennis · versión 18')
+    h('hr'),h('div',{class:'hint',style:'text-align:center'},'IG Tennis · versión 20')
   );
 }
 
