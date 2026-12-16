@@ -397,7 +397,7 @@ function waPhone(p){let d=String(p||'').replace(/[^\d+]/g,'');if(!d)return '';if
 function waOpen(phone,text){const u='https://wa.me/'+waPhone(phone)+'?text='+encodeURIComponent(text);const w=window.open(u,'_blank');if(!w)location.href=u}
 function first(n){return n.trim().split(/\s+/)[0]}
 function deporteTxt(s){return spOf(s).map(k=>SPN[k].toLowerCase()).join(' y ')}
-function remindText(s){return 'Hola '+first(s.name)+', te escribo de IG Tennis Academy. Te recuerdo que está pendiente la cuota de '+deporteTxt(s)+' de '+label(month).toLowerCase()+' ('+eur.format(feeFor(s.id,month))+'). ¡Gracias! 🎾'}
+function remindText(s){return 'Buenos días '+first(s.name)+' 👋, desde IG Tennis Academy te recordamos que la cuota de '+deporteTxt(s)+' de '+label(month).toLowerCase()+' ('+eur.format(feeFor(s.id,month))+') debe abonarse durante la primera semana del mes, del 1 al 7 📅. Quedamos a la espera de tu pago. ¡Gracias! 🎾'}
 function receiptText(s){return 'Hola '+first(s.name)+', te envío el recibo de la cuota de '+deporteTxt(s)+' de '+label(month).toLowerCase()+' ('+eur.format(feeFor(s.id,month))+'). ¡Gracias! 🎾'}
 function receiptNo(s,m){const i=db.students.findIndex(x=>x.id===s.id)+1;return 'R-'+m.replace('-','')+'-'+String(i).padStart(3,'0')}
 function rctx(s,m,ids){
@@ -523,7 +523,7 @@ function openWa(id){
   const ta=h('textarea',{id:'waText',rows:'4',style:'width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:inherit'});
   ta.value=p?reciboMsg(R):remindText(s);
   const acts=h('div',{class:'acts'});
-  if(!p)acts.append(h('button',{class:'btn block',onclick:()=>{waOpen(s.phone,ta.value);closeSheet()}},'Abrir WhatsApp con el recordatorio'));
+  if(!p)acts.append(h('button',{class:'btn block',onclick:()=>{waOpen(s.phone,ta.value);closeSheet()}},'Enviar recordatorio de pago por WhatsApp'));
   else{acts.append(h('button',{class:'btn block',onclick:()=>{waOpen(R.phone,ta.value);closeSheet()}},'Enviar recibo por WhatsApp (enlace)'));
     acts.append(h('button',{class:'btn ghost block',onclick:()=>sendReceipt(R,'Recibo de '+(R.fam||R.s.name)+' · '+label(month))},'Adjuntar PDF (elegir contacto)'));
     acts.append(h('button',{class:'btn ghost block',onclick:()=>dlFile(receiptPdf(R))},'Descargar recibo PDF'))}
@@ -543,7 +543,7 @@ function debtTotal(){return Math.round((debts().reduce((a,d)=>a+d.total,0)+bonoD
 function debtCount(){return debts().length+bonoDebts().length}
 function moroText(d){
   const ls=d.ms.map(m=>label(m).toLowerCase());
-  return 'Hola '+first(d.s.name)+', te escribo de IG Tennis Academy. Tienes pendiente '+(ls.length>1?'el pago de las cuotas de ':'el pago de la cuota de ')+joinNames(ls)+' ('+eur.format(d.total)+' en total). ¿Me confirmas cuando puedas? ¡Gracias! 🎾'}
+  return 'Buenos días '+first(d.s.name)+' 👋, desde IG Tennis Academy te recordamos que '+(ls.length>1?'las cuotas de '+deporteTxt(d.s)+' de '+joinNames(ls)+' ('+eur.format(d.total)+' en total) siguen pendientes y deben abonarse':'la cuota de '+deporteTxt(d.s)+' de '+ls[0]+' ('+eur.format(d.total)+') sigue pendiente y debe abonarse')+' durante la primera semana del mes, del 1 al 7 📅. Quedamos a la espera de tu pago. ¡Gracias! 🎾'}
 function openMorosos(){
   const D=debts(),B=bonoDebts();
   const box=h('div',null);
@@ -1077,7 +1077,7 @@ function openMenu(){
       paste,pasteGo,file,
       h('div',{id:'restoreBox',class:'acts'}),
       rmsg),
-    h('hr'),h('div',{class:'hint',style:'text-align:center'},'IG Tennis · versión 26')
+    h('hr'),h('div',{class:'hint',style:'text-align:center'},'IG Tennis · versión 27')
   );
 }
 
