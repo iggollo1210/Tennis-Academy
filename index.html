@@ -234,7 +234,7 @@ const ICON={
   check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>'
 };
-let db={v:2,students:[],fees:{},paid:{},members:{},bonos:[],lastBackup:null};
+let db={v:2,students:[],fees:{},paid:{},members:{},bonos:[],refunds:[],lastBackup:null};
 let view='tenis';let addPaid=true;let sport='all';
 let month=mkey(new Date());
 let filter='all', query='';
@@ -250,7 +250,9 @@ function h(tag,attrs,...kids){const e=document.createElement(tag);for(const [k,v
 const $=s=>document.querySelector(s);
 
 /* Datos */
-function load(){try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);if(o&&Array.isArray(o.students)){db={v:2,students:o.students,fees:o.fees||{},paid:o.paid||{},members:o.members||null,bonos:cleanBonos(o.bonos),lastBackup:o.lastBackup||null}}}}catch(e){}migrate()}
+function load(){try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);if(o&&Array.isArray(o.students)){db={v:2,students:o.students,fees:o.fees||{},paid:o.paid||{},members:o.members||null,bonos:cleanBonos(o.bonos),refunds:cleanRefunds(o.refunds),lastBackup:o.lastBackup||null}}}}catch(e){}migrate()}
+function cleanRefunds(a){if(!Array.isArray(a))return [];return a.filter(r=>r&&typeof r.id==='string'&&typeof r.m==='string'&&/^\d{4}-\d{2}$/.test(r.m)&&r.amt>0).map(r=>({id:r.id,sid:r.sid||'',name:String(r.name||''),m:r.m,date:typeof r.date==='string'?r.date:'',amt:Math.round(r.amt*100)/100,why:String(r.why||''),sp:r.sp==='both'||r.sp==='tenis'||r.sp==='padel'?r.sp:''}))}
+function refundSum(m,sp){let t=0;for(const r of (db.refunds||[])){if(r.m!==m)continue;if(!sp||sp==='all')t+=r.amt;else if(r.sp===sp)t+=r.amt;else if(r.sp==='both')t+=r.amt/2}return Math.round(t*100)/100}
 function cleanBonos(a){if(!Array.isArray(a))return [];return a.filter(b=>b&&typeof b.id==='string'&&typeof b.name==='string').map(b=>({id:b.id,name:b.name,phone:b.phone||'',created:typeof b.created==='string'?b.created:todayIso(),classes:(Array.isArray(b.classes)?b.classes:[]).filter(c=>c&&/^\d{4}-\d{2}-\d{2}$/.test(c.date)).map(c=>({date:c.date})).slice(0,BONO),price:typeof b.price==='number'&&b.price>=0?b.price:null,paid:!!b.paid}))}
 function migrate(){if(db.members)return;db.members={};const cur=mkey(new Date());for(const s of db.students){let m=s.start||cur;while(m<=cur&&(!s.end||m<s.end)){(db.members[m]=db.members[m]||{})[s.id]=1;m=shift(m,1)}}save()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db));saveFailed=false}catch(e){saveFailed=true}}
@@ -303,7 +305,7 @@ function renderMonth(){
   const T=totals(month);
   const pct=T.total>0?Math.round(T.paid/T.total*100):0;
   $('#sum').replaceChildren(
-    h('div',null,h('div',{class:'k'},'Cobrado'),h('div',{class:'v paid'},eur.format(T.paid))),
+    h('div',null,h('div',{class:'k'},'Cobrado'),h('div',{class:'v paid'},eur.format(Math.round((T.paid-refundSum(month,msport()))*100)/100)),refundSum(month,msport())>0?h('div',{class:'k',style:'text-transform:none;letter-spacing:0;margin-top:2px'},'tras devolver '+eur.format(refundSum(month,msport()))):null),
     h('div',null,h('div',{class:'k'},'Por cobrar'),h('div',{class:'v pend'},eur.format(T.pend))),
     h('div',{class:'bar',role:'progressbar','aria-valuenow':pct,'aria-valuemin':0,'aria-valuemax':100,'aria-label':'Porcentaje cobrado'},h('i',{style:'width:'+pct+'%'})),
     h('div',{class:'sub'},h('span',null,T.np+' de '+T.n+' alumnos al día'),h('span',null,'Total '+eur.format(T.total))),
@@ -530,6 +532,38 @@ function openWa(id){
   openSheet(h('h2',null,p?'Recibo de '+(R.fam?'familia '+R.fam:first(s.name)):'Recordar a '+first(s.name),h('button',{class:'iconbtn',onclick:closeSheet,'aria-label':'Cerrar'},'✕')),
     h('div',{class:'hint'},(R.phone?'Se enviará al '+R.phone+'. ':'Sin teléfono: elegirás el contacto en WhatsApp. ')+(R.items.length>1?'Un solo recibo con '+R.items.length+' alumnos. ':'')+'Puedes cambiar el mensaje antes de enviar.'),ta,acts)}
 const waDone=new Set();
+function openRefund(sid){
+  const stu=db.students.slice().sort(byName);
+  if(!stu.length){toast('Primero añade algún alumno');return}
+  const msg=h('div',{class:'msg err',role:'alert'});
+  const sel=h('select',{id:'rfS',style:'width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:inherit;font:inherit;padding:0 12px'},...stu.map(x=>h('option',{value:x.id},x.name)));
+  if(sid)sel.value=sid;
+  const mon=h('select',{id:'rfM',style:'width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:inherit;font:inherit;padding:0 12px'});
+  let k=month;const ml=[];for(let i=0;i<12;i++){ml.push(k);k=shift(k,-1)}
+  ml.forEach(m=>mon.append(h('option',{value:m},label(m))));mon.value=month;
+  openSheet(h('h2',null,'Registrar devolución',h('button',{class:'iconbtn',onclick:closeSheet,'aria-label':'Cerrar'},'✕')),
+    h('div',{class:'hint'},'El importe se resta del dinero cobrado del mes que elijas, en el resumen y en Datos.'),
+    h('div',{class:'fld'},h('label',null,'Alumno'),sel),
+    field('rfA','Importe devuelto (€)',{type:'text',inputmode:'decimal',placeholder:'Ej. 20'}),
+    h('div',{class:'fld'},h('label',null,'Se descuenta del mes de'),mon),
+    field('rfW','Motivo (opcional)',{type:'text',placeholder:'Ej. clase cancelada por lluvia',autocomplete:'off'}),
+    msg,
+    h('div',{class:'acts'},h('button',{class:'btn block',onclick:()=>{
+      const a=num($('#rfA').value);if(a===null||!(a>0)){msg.textContent='Escribe el importe devuelto, por ejemplo 20 o 12,50.';return}
+      const st=db.students.find(x=>x.id===$('#rfS').value);if(!st)return;
+      const sp=spOf(st).length>1?'both':spOf(st)[0];
+      (db.refunds=db.refunds||[]).push({id:uid(),sid:st.id,name:st.name,m:$('#rfM').value,date:todayIso(),amt:a,why:$('#rfW').value.trim(),sp});
+      save();closeSheet();render();toast('Devolución de '+eur.format(a)+' registrada. Balance actualizado')}},'Guardar devolución')))}
+function openRefunds(){
+  const L=(db.refunds||[]).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.m.localeCompare(a.m));
+  const rows=L.map(r=>{
+    let sure=false;
+    const del=h('button',{class:'btn ghost',onclick:()=>{if(!sure){sure=true;del.textContent='Confirmar: borrar';return}db.refunds=db.refunds.filter(x=>x.id!==r.id);save();render();openRefunds();toast('Devolución borrada. El cobrado vuelve a sumar '+eur.format(r.amt))}},'Borrar');
+    return h('div',{class:'mrow'},h('div',{class:'t'},h('span',null,r.name),h('b',null,'−'+eur.format(r.amt))),h('div',{class:'m'},label(r.m)+(r.why?' · '+r.why:'')+(r.date?' · '+fmtDay(r.date,true):'')),h('div',{class:'ac'},del))});
+  const tot=Math.round(L.reduce((a,r)=>a+r.amt,0)*100)/100;
+  openSheet(h('h2',null,'Devoluciones',h('button',{class:'iconbtn',onclick:closeSheet,'aria-label':'Cerrar'},'✕')),
+    h('div',{class:'hint'},L.length?'Total devuelto: '+eur.format(tot)+'. Ya está descontado del cobrado de cada mes.':'Aún no hay devoluciones.'),
+    h('div',{class:'acts'},h('button',{class:'btn block',onclick:()=>openRefund()},'Nueva devolución')),...rows)}
 function debts(){
   const cur=mkey(new Date()),out=[];
   for(const s of db.students){
@@ -578,28 +612,31 @@ function renderStats(){
   const list=$('#list');list.replaceChildren();
   const cur=mkey(new Date());
   const inP=k=>sper==='all'||(sper==='year'?k.slice(0,4)===cur.slice(0,4):k.slice(0,7)===cur);
-  const ms=Object.keys(db.members).filter(inP).sort();
+  const ms=[...new Set(Object.keys(db.members).concat((db.refunds||[]).map(r=>r.m)))].filter(inP).sort();
   list.append(h('div',{class:'chips',style:'margin:0 0 12px'},...[['all','Todo'],['year','Este año'],['month','Este mes']].map(([k,t])=>
     h('button',{class:'chip','aria-pressed':String(sper===k),onclick:()=>{sper=k;render()}},t))));
   const sp={tenis:{t:0,p:0,n:0},padel:{t:0,p:0,n:0}};const perM=[];const fees={};const byStu={};
   for(const m of ms){let mt=0,mp=0;
-    for(const k of ['tenis','padel']){const T=totals(m,k);sp[k].t+=T.total;sp[k].p+=T.paid;sp[k].n+=T.n;mt+=T.total;mp+=T.paid}
+    for(const k of ['tenis','padel']){const T=totals(m,k),rf=refundSum(m,k);sp[k].t+=T.total;sp[k].p+=T.paid-rf;sp[k].n+=T.n;mt+=T.total;mp+=T.paid-rf}
     perM.push({m,t:mt,p:mp});
     for(const s of db.students){if(!inMonth(s.id,m))continue;const f=feeFor(s.id,m);fees[f]=(fees[f]||0)+1;
       const o=byStu[s.id]||(byStu[s.id]={name:s.name,n:0,paid:0});o.n++;if(isPaid(s.id,m))o.paid+=f}}
   const r2=x=>Math.round(x*100)/100;
+  const refs=(db.refunds||[]).filter(r=>inP(r.m)),refTot=r2(refs.reduce((a,r)=>a+r.amt,0));
+  refs.forEach(r=>{if(byStu[r.sid])byStu[r.sid].paid-=r.amt});
   const tot=r2(sp.tenis.t+sp.padel.t),cob=r2(sp.tenis.p+sp.padel.p);
   const bon=db.bonos;
   const bNew=bon.filter(b=>inP(b.created||'')),bDone=bon.filter(b=>bonoDone(b)&&inP(lastDate(b)));
   const cls=[];bon.forEach(b=>b.classes.forEach(c=>{if(inP(c.date))cls.push(c.date)}));
   if(!ms.length&&!bon.length){list.append(h('div',{class:'empty'},h('h2',null,'Aún no hay datos'),h('p',null,'Cuando añadas alumnos, cobros o bonos, aquí verás qué es lo que más se vende.')));return}
-  list.append(h('div',{class:'kpis'},kpi('Cobrado',eur.format(cob),'de '+eur.format(tot)),kpi('Por cobrar',eur.format(r2(tot-cob)),tot?Math.round(cob/tot*100)+'% cobrado':''),kpi('Bonos vendidos',String(bNew.length),bDone.length+' completados'),kpi('Clases de bono',String(cls.length),'impartidas')));
+  list.append(h('div',{class:'kpis'},kpi('Cobrado',eur.format(cob),'de '+eur.format(tot)+(refTot?' · devuelto '+eur.format(refTot):'')),kpi('Por cobrar',eur.format(r2(tot-cob-refTot)),tot?Math.round((cob+refTot)/tot*100)+'% cobrado':''),kpi('Bonos vendidos',String(bNew.length),bDone.length+' completados'),kpi('Clases de bono',String(cls.length),'impartidas')));
   // qué se vende más
   const sell=[{l:'Cuotas de tenis',v:sp.tenis.n},{l:'Cuotas de pádel',v:sp.padel.n},{l:'Bonos de clases',v:bNew.length}].sort((a,b)=>b.v-a.v);
   list.append(scard('Lo que más se vende',bars(sell),h('p',{class:'snote'},'Cuotas mensuales cobradas o pendientes (una por alumno y mes) y bonos creados.')));
   list.append(scard('Ingresos: tenis y pádel',bars([{l:'Tenis',v:r2(sp.tenis.t)},{l:'Pádel',v:r2(sp.padel.t)}].sort((a,b)=>b.v-a.v),x=>eur.format(x)),h('p',{class:'snote'},'Cobrado: tenis '+eur.format(r2(sp.tenis.p))+' · pádel '+eur.format(r2(sp.padel.p))+'. Quien hace los dos deportes reparte su cuota al 50%.')));
   if(perM.length>1){const last=perM.slice(-12);const mx=Math.max(1,...last.map(x=>x.t));
-    list.append(scard('Ingresos por mes',h('div',{class:'cols'},...last.map(x=>h('div',{class:'col'},h('div',{class:'cv'},x.t?Math.round(x.t):''),h('div',{class:'cb',style:'height:'+Math.max(x.t?4:0,x.t/mx*100)+'px'},h('i',{style:'height:'+(x.t?x.p/x.t*100:0)+'%'})),h('div',{class:'cm'},MESES[+x.m.slice(5)-1].slice(0,3))))),h('p',{class:'snote'},'Verde: cobrado. Claro: pendiente.')))}
+    list.append(scard('Ingresos por mes',h('div',{class:'cols'},...last.map(x=>h('div',{class:'col'},h('div',{class:'cv'},x.t?Math.round(x.t):''),h('div',{class:'cb',style:'height:'+Math.max(x.t?4:0,x.t/mx*100)+'px'},h('i',{style:'height:'+Math.max(0,x.t?x.p/x.t*100:0)+'%'})),h('div',{class:'cm'},MESES[+x.m.slice(5)-1].slice(0,3))))),h('p',{class:'snote'},'Verde: cobrado. Claro: pendiente.')))}
+  if(refs.length)list.append(scard('Devoluciones',h('p',{class:'snote'},'Total devuelto: '+eur.format(refTot)+'. Ya está descontado del cobrado.'),...refs.slice().sort((a,b)=>b.m.localeCompare(a.m)).slice(0,8).map(r=>h('div',{class:'sl',style:'padding:6px 0'},h('span',null,r.name+' · '+label(r.m)+(r.why?' · '+r.why:'')),h('b',null,'−'+eur.format(r.amt))))));
   const fe=Object.entries(fees).map(([f,n])=>({l:eur.format(+f)+' al mes',v:n})).sort((a,b)=>b.v-a.v).slice(0,5);
   if(fe.length)list.append(scard('Cuotas más habituales',bars(fe,x=>x+' cuotas')));
   const top=Object.values(byStu).filter(o=>o.paid>0).sort((a,b)=>b.paid-a.paid).slice(0,5).map(o=>({l:o.name,v:r2(o.paid)}));
@@ -822,6 +859,7 @@ function openStudent(id,pre){pre=pre||{};
     go();
   }},s?'Guardar cambios':'Guardar alumno');
   acts.append(mainBtn);
+  if(s)acts.append(h('button',{class:'btn ghost block',onclick:()=>openRefund(s.id)},'Registrar devolución'));
   if(!s)acts.append(h('button',{class:'btn ghost block',onclick:()=>{again=true;mainBtn.click()}},'Guardar y añadir otro de la familia'));
   if(s){
     const swap=(txt,label,danger,fn)=>{acts.replaceChildren(h('div',{class:'hint'},txt),h('button',{class:'btn'+(danger?' danger':'')+' block',onclick:fn},label),h('button',{class:'btn ghost block',onclick:()=>openStudent(id)},'Cancelar'))};
@@ -850,7 +888,7 @@ function applyImport(text,msg){
   let hr=null;if(o&&o.cobros&&Array.isArray(o.cobros.students)){hr=o.horas;o=o.cobros}
   if(!o||!Array.isArray(o.students)||typeof (o.fees||{})!=='object'){msg.className='msg err';msg.textContent='Ese archivo no parece una copia de Cobros Tenis.';return false}
   const clean=o.students.filter(s=>s&&typeof s.id==='string'&&typeof s.name==='string').map(s=>({id:s.id,name:s.name,phone:s.phone||'',sports:Array.isArray(s.sports)?s.sports.filter(x=>x==='tenis'||x==='padel'):[],start:s.start||month,end:s.end||null,fam:typeof s.fam==='string'?s.fam:''}));
-  db={v:2,students:clean,fees:o.fees||{},paid:o.paid||{},members:o.members||null,bonos:cleanBonos(o.bonos),lastBackup:db.lastBackup};
+  db={v:2,students:clean,fees:o.fees||{},paid:o.paid||{},members:o.members||null,bonos:cleanBonos(o.bonos),refunds:cleanRefunds(o.refunds),lastBackup:db.lastBackup};
   migrate();save();
   if(hr&&Array.isArray(hr.coaches)){try{localStorage.setItem(HKEY,JSON.stringify(hr));const f=$('#horasFrame');f.removeAttribute('src');f.removeAttribute('srcdoc')}catch(e){}}
   return true;
@@ -1015,6 +1053,10 @@ function openMenu(){
     h('div',{class:'hint'},'Si tu teléfono no reconoce la cara, pide el código del móvil. Es un candado para que nadie curiosee: los datos siguen guardados en este teléfono.'),
     lmsg,
     h('hr'),
+    h('h3',null,'Devoluciones'),
+    h('div',{class:'hint'},'Dinero que devuelves a un alumno. Se descuenta solo del cobrado del mes.'),
+    h('button',{class:'btn ghost block',onclick:()=>{closeSheet();openRefunds()}},'Ver y registrar devoluciones'+((db.refunds||[]).length?' ('+db.refunds.length+')':'')),
+    h('hr'),
     h('h3',null,'Morosos'),
     h('div',{class:'hint'},'Quién debe cuotas de meses anteriores o bonos sin pagar.'),
     h('button',{class:'btn ghost block',onclick:()=>{closeSheet();openMorosos()}},'Ver morosos'+(debtCount()?' ('+debtCount()+')':'')),
@@ -1077,7 +1119,7 @@ function openMenu(){
       paste,pasteGo,file,
       h('div',{id:'restoreBox',class:'acts'}),
       rmsg),
-    h('hr'),h('div',{class:'hint',style:'text-align:center'},'IG Tennis · versión 27')
+    h('hr'),h('div',{class:'hint',style:'text-align:center'},'IG Tennis · versión 28')
   );
 }
 
