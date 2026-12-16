@@ -62,6 +62,9 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var
 .sum .k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
 .sum .v{font:700 26px/1.15 var(--head);font-variant-numeric:tabular-nums}
 .sum .v.paid{color:var(--paid)}.sum .v.pend{color:var(--pend)}
+.lock{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}.lock[hidden]{display:none}.lock img{width:96px;height:96px;border-radius:24px}.lock h2{font:700 22px/1.2 var(--head);margin:0}.lock p{margin:0;color:var(--muted);max-width:300px}.lock .btn{min-width:240px}
+.moro{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;padding:0 14px;border-radius:12px;background:var(--pend-bg);color:var(--pend);font-weight:700;border:0;width:100%;font:inherit;font-weight:700}
+.mrow{display:grid;gap:8px;padding:12px 0;border-top:1px solid var(--line)}.mrow .t{display:flex;justify-content:space-between;gap:10px;font-weight:600}.mrow .t b{color:var(--danger);font-variant-numeric:tabular-nums}.mrow .m{font-size:13px;color:var(--muted)}.mrow .ac{display:flex;gap:8px;flex-wrap:wrap}.mrow .ac .btn{min-height:40px;padding:0 14px}
 .bar{grid-column:1/-1;height:10px;border-radius:99px;background:var(--line);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--ball);border-radius:99px;transition:width .35s ease}
 .sub{grid-column:1/-1;display:flex;justify-content:space-between;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -217,6 +220,8 @@ textarea{min-height:90px;resize:vertical;font-size:13px}
 </div>
 
 <button class="fab" id="fab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span id="fabTxt">Añadir al mes</span></button>
+<div class="lock" id="lock" hidden><img id="lockLogo" alt=""><h2>IG Tennis Academy</h2><p id="lockMsg">La app está bloqueada.</p><button class="btn" id="lockBtn" type="button">Desbloquear con Face ID</button></div>
+<script>try{if(JSON.parse(localStorage.getItem('ig-lock')||'{}').on)document.getElementById('lock').hidden=false}catch(e){}</script>
 <div class="scrim" id="scrim" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" hidden></div>
 
@@ -301,7 +306,8 @@ function renderMonth(){
     h('div',null,h('div',{class:'k'},'Cobrado'),h('div',{class:'v paid'},eur.format(T.paid))),
     h('div',null,h('div',{class:'k'},'Por cobrar'),h('div',{class:'v pend'},eur.format(T.pend))),
     h('div',{class:'bar',role:'progressbar','aria-valuenow':pct,'aria-valuemin':0,'aria-valuemax':100,'aria-label':'Porcentaje cobrado'},h('i',{style:'width:'+pct+'%'})),
-    h('div',{class:'sub'},h('span',null,T.np+' de '+T.n+' alumnos al día'),h('span',null,'Total '+eur.format(T.total))));
+    h('div',{class:'sub'},h('span',null,T.np+' de '+T.n+' alumnos al día'),h('span',null,'Total '+eur.format(T.total))),
+    debtCount()?h('button',{class:'moro',onclick:openMorosos},h('span',null,'⚠ Morosos: '+debtCount()),h('span',null,eur.format(debtTotal())+' ›')):null);
   const all=monthStudents(month);
   const cnt={all:all.length,pend:all.filter(s=>!isPaid(s.id,month)).length,paid:all.filter(s=>isPaid(s.id,month)).length};
   $('#chips').replaceChildren(...[['all','Todos'],['pend','Pendientes'],['paid','Pagados']].map(([k,t])=>
@@ -524,6 +530,40 @@ function openWa(id){
   openSheet(h('h2',null,p?'Recibo de '+(R.fam?'familia '+R.fam:first(s.name)):'Recordar a '+first(s.name),h('button',{class:'iconbtn',onclick:closeSheet,'aria-label':'Cerrar'},'✕')),
     h('div',{class:'hint'},(R.phone?'Se enviará al '+R.phone+'. ':'Sin teléfono: elegirás el contacto en WhatsApp. ')+(R.items.length>1?'Un solo recibo con '+R.items.length+' alumnos. ':'')+'Puedes cambiar el mensaje antes de enviar.'),ta,acts)}
 const waDone=new Set();
+function debts(){
+  const cur=mkey(new Date()),out=[];
+  for(const s of db.students){
+    const ms=Object.keys(db.members||{}).filter(m=>m<cur&&inMonth(s.id,m)&&!isPaid(s.id,m)&&feeFor(s.id,m)>0).sort();
+    if(!ms.length)continue;
+    out.push({s,ms,total:Math.round(ms.reduce((a,m)=>a+feeFor(s.id,m),0)*100)/100})}
+  out.sort((a,b)=>b.total-a.total||byName(a.s,b.s));
+  return out}
+function bonoDebts(){return db.bonos.filter(b=>!b.paid&&b.price>0)}
+function debtTotal(){return Math.round((debts().reduce((a,d)=>a+d.total,0)+bonoDebts().reduce((a,b)=>a+b.price,0))*100)/100}
+function debtCount(){return debts().length+bonoDebts().length}
+function moroText(d){
+  const ls=d.ms.map(m=>label(m).toLowerCase());
+  return 'Hola '+first(d.s.name)+', te escribo de IG Tennis Academy. Tienes pendiente '+(ls.length>1?'el pago de las cuotas de ':'el pago de la cuota de ')+joinNames(ls)+' ('+eur.format(d.total)+' en total). ¿Me confirmas cuando puedas? ¡Gracias! 🎾'}
+function openMorosos(){
+  const D=debts(),B=bonoDebts();
+  const box=h('div',null);
+  const rowD=d=>{
+    const k='m'+d.s.id;let sure=false;
+    const wa=h('button',{class:'btn'+(waDone.has(k)?' ghost':''),onclick:()=>{waDone.add(k);waOpen(d.s.phone,moroText(d));wa.textContent='Enviado ✓';wa.className='btn ghost'}},waDone.has(k)?'Enviado ✓':'Recordar por WhatsApp');
+    const ok=h('button',{class:'btn ghost',onclick:()=>{
+      if(!sure){sure=true;ok.textContent='Confirmar: cobrado '+eur.format(d.total);return}
+      d.ms.forEach(m=>{(db.paid[m]=db.paid[m]||{})[d.s.id]=1});save();render();openMorosos();toast('Marcado como cobrado')}},'Ya ha pagado');
+    return h('div',{class:'mrow'},
+      h('div',{class:'t'},h('span',null,d.s.name+(d.s.fam?' · '+d.s.fam:'')),h('b',null,eur.format(d.total))),
+      h('div',{class:'m'},d.ms.length+(d.ms.length>1?' meses: ':' mes: ')+d.ms.map(m=>label(m)).join(', ')+(d.s.phone?'':' · sin teléfono')),
+      h('div',{class:'ac'},wa,ok))};
+  const rowB=b=>{
+    const k='b'+b.id;
+    const wa=h('button',{class:'btn'+(waDone.has(k)?' ghost':''),onclick:()=>{waDone.add(k);waOpen(bPhone(b),'Hola '+first(b.name)+', te escribo de IG Tennis Academy. Tienes pendiente el pago del bono de '+BONO+' clases ('+eur.format(b.price)+'). ¡Gracias! 🎾');wa.textContent='Enviado ✓';wa.className='btn ghost'}},waDone.has(k)?'Enviado ✓':'Recordar por WhatsApp');
+    return h('div',{class:'mrow'},h('div',{class:'t'},h('span',null,b.name),h('b',null,eur.format(b.price))),h('div',{class:'m'},'Bono de '+BONO+' clases'+(bPhone(b)?'':' · sin teléfono')),h('div',{class:'ac'},wa))};
+  box.append(...(D.length?[h('h3',null,'Cuotas atrasadas')].concat(D.map(rowD)):[]),...(B.length?[h('h3',{style:'margin-top:14px'},'Bonos sin pagar')].concat(B.map(rowB)):[]));
+  openSheet(h('h2',null,'Morosos',h('button',{class:'iconbtn',onclick:closeSheet,'aria-label':'Cerrar'},'✕')),
+    h('div',{class:'hint'},(D.length||B.length)?'Debido en total: '+eur.format(debtTotal())+'. Las cuotas del mes en curso no cuentan aquí: están en «Pendientes». WhatsApp se abre con el mensaje listo; tú solo das a enviar.':'No hay nadie con pagos atrasados. 🎉'),box)}
 function openWaAll(){
   const pend=monthStudents(month).filter(s=>!isPaid(s.id,month));
   const rows=pend.map(s=>{const b=h('button',{class:'btn'+(waDone.has(s.id+month)?' ghost':''),style:'min-height:40px;padding:0 14px',onclick:()=>{waDone.add(s.id+month);waOpen(s.phone,remindText(s));b.textContent='Enviado ✓';b.className='btn ghost';b.style.cssText='min-height:40px;padding:0 14px'}},waDone.has(s.id+month)?'Enviado ✓':'WhatsApp');
@@ -859,14 +899,47 @@ function openMonthlyAsk(){
 async function autoBackup(){
   const c=bcfg(),ym=mkey(new Date());
   if(!c.auto||c.lastAuto===ym||c.snooze===ymd()||(!db.students.length&&!db.bonos.length))return;
-  if(!$('#scrim').hidden||autoBackup.run)return;
+  if(!$('#scrim').hidden||autoBackup.run||!$('#lock').hidden)return;
   autoBackup.run=1;
   try{
     if(driveOn()){const r=await uploadDrive();afterDrive();render();toast('Copia mensual subida a tu Google Drive'+(r.confirmed?'':' (sin confirmación)'))}
     else openMonthlyAsk();
   }catch(e){setBcfg({snooze:ymd()});toast('No se pudo subir la copia mensual a Drive. Se reintenta mañana.')}
   finally{autoBackup.run=0}}
+/* Bloqueo con Face ID (WebAuthn, autenticador del propio teléfono) */
+const LKEY='ig-lock';
+function lcfg(){try{return JSON.parse(localStorage.getItem(LKEY)||'{}')||{}}catch(e){return {}}}
+function setLcfg(o){try{if(o===null)localStorage.removeItem(LKEY);else localStorage.setItem(LKEY,JSON.stringify(o))}catch(e){}}
+function b64u(buf){let s='';new Uint8Array(buf).forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function unb64u(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const b=atob(t),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
+function rnd(n){return crypto.getRandomValues(new Uint8Array(n))}
+async function faceSupported(){try{return !!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){return false}}
+async function faceEnable(){
+  const cred=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:'IG Tennis Academy'},user:{id:rnd(16),name:'ig-tennis',displayName:'IG Tennis Academy'},
+    pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000,attestation:'none'}});
+  setLcfg({on:true,id:b64u(cred.rawId)})}
+async function faceAsk(){
+  const c=lcfg();if(!c.id)throw new Error('sin credencial');
+  await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:'public-key',id:unb64u(c.id)}],userVerification:'required',timeout:60000}})}
+function lockOn(){return !!lcfg().on}
+let unlocking=false;
+function showLock(auto){
+  if(!lockOn())return;
+  $('#lockLogo').src=$('#rcLogo').src;$('#lock').hidden=false;$('#lockMsg').textContent='La app está bloqueada.';
+  if(auto)unlock()}
+async function unlock(){
+  if(unlocking)return;unlocking=true;const btn=$('#lockBtn');btn.disabled=true;
+  try{await faceAsk();$('#lock').hidden=true;try{sessionStorage.setItem('ig-unl',String(Date.now()))}catch(e){}setTimeout(autoBackup,800)}
+  catch(e){$('#lockMsg').textContent=(e&&e.name==='NotAllowedError')?'No se pudo comprobar. Pulsa el botón e inténtalo otra vez.':'No se pudo usar Face ID en este momento. Inténtalo otra vez.'}
+  btn.disabled=false;unlocking=false}
+$('#lockBtn').onclick=unlock;
+if(lockOn()){$('#lockLogo').src=$('#rcLogo').src;setTimeout(unlock,300)}
+let hiddenAt=0;
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){hiddenAt=Date.now()}
+  else if(lockOn()&&hiddenAt&&Date.now()-hiddenAt>60000){showLock(true)}});
 function openMenu(){
+  const lmsg=h('div',{class:'msg',role:'status'});
   const bmsg=h('div',{class:'msg',role:'status'});
   const rmsg=h('div',{class:'msg',role:'status'});
   const last=db.lastBackup?'Última copia: '+new Date(db.lastBackup).toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'}):'Todavía no has hecho ninguna copia.';
@@ -929,6 +1002,23 @@ function openMenu(){
     h('label',{class:'chk'},h('input',{type:'checkbox',id:'waAuto',checked:autoOn(),onchange:e=>{try{localStorage.setItem('wa-auto',e.target.checked?'1':'0')}catch(_){}}}),'Al marcar «pagado», abrir WhatsApp con el recibo'),
     h('div',{class:'hint'},'Se abre el chat del alumno con el mensaje y el enlace al recibo; tú solo das a enviar. Si no tiene teléfono, no se abre nada.'),
     h('hr'),
+    h('h3',null,'Seguridad'),
+    h('label',{class:'chk'},h('input',{type:'checkbox',id:'lkOn',checked:lockOn(),onchange:async e=>{
+      const chk=e.target;lmsg.className='msg';lmsg.textContent='';
+      try{
+        if(chk.checked){
+          if(!(await faceSupported())){chk.checked=false;lmsg.className='msg err';lmsg.textContent='Este teléfono o navegador no permite Face ID desde la app.';return}
+          await faceEnable();lmsg.className='msg ok';lmsg.textContent='Listo. Se pedirá Face ID al abrir la app y al volver a ella pasado un minuto.'}
+        else{await faceAsk();setLcfg(null);lmsg.className='msg ok';lmsg.textContent='Bloqueo desactivado.'}
+      }catch(err){chk.checked=!chk.checked;lmsg.className='msg err';lmsg.textContent=(err&&err.name==='NotAllowedError')?'Cancelado o no reconocido.':'No se pudo completar.'}
+    }}),'Pedir Face ID para abrir la app'),
+    h('div',{class:'hint'},'Si tu teléfono no reconoce la cara, pide el código del móvil. Es un candado para que nadie curiosee: los datos siguen guardados en este teléfono.'),
+    lmsg,
+    h('hr'),
+    h('h3',null,'Morosos'),
+    h('div',{class:'hint'},'Quién debe cuotas de meses anteriores o bonos sin pagar.'),
+    h('button',{class:'btn ghost block',onclick:()=>{closeSheet();openMorosos()}},'Ver morosos'+(debtCount()?' ('+debtCount()+')':'')),
+    h('hr'),
     h('h3',null,'Cuota del mes para todos'),
     h('div',{class:'hint'},'Pon la misma cuota a todos los alumnos que están en '+label(month)+'.'),
     field('bFee','Cuota (€)',{type:'text',inputmode:'decimal',placeholder:'Ej. 50'}),
@@ -987,7 +1077,7 @@ function openMenu(){
       paste,pasteGo,file,
       h('div',{id:'restoreBox',class:'acts'}),
       rmsg),
-    h('hr'),h('div',{class:'hint',style:'text-align:center'},'IG Tennis · versión 24')
+    h('hr'),h('div',{class:'hint',style:'text-align:center'},'IG Tennis · versión 26')
   );
 }
 
