@@ -473,7 +473,9 @@ function swipeBono(el,id){
 /* WhatsApp y recibos */
 const WA_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.7-5.4A8.4 8.4 0 1 1 21 11.5z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 .8c-1-.4-1.9-1.300-2.300-2.300l.8-1-1-2z" fill="currentColor" stroke="none"/></svg>';
 function waPhone(p){let d=String(p||'').replace(/[^\d+]/g,'');if(!d)return '';if(d.startsWith('+'))return d.slice(1).replace(/\D/g,'');d=d.replace(/\D/g,'');if(d.startsWith('00'))return d.slice(2);if(d.length===9)return '34'+d;return d}
-function waOpen(phone,text){const u='https://wa.me/'+waPhone(phone)+'?text='+encodeURIComponent(text);const w=window.open(u,'_blank');if(!w)location.href=u}
+function waOpen(phone,text){const p=waPhone(phone),q='text='+encodeURIComponent(text);
+  if(/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)){location.href='whatsapp://send?'+(p?'phone='+p+'&':'')+q;return}
+  const u='https://wa.me/'+p+'?'+q;const w=window.open(u,'_blank');if(!w)location.href=u}
 function first(n){return n.trim().split(/\s+/)[0]}
 function deporteTxt(s){return spOf(s).map(k=>SPN[k].toLowerCase()).join(' y ')}
 function remindText(s){return 'Buenos días '+first(s.name)+' 👋, desde IG Tennis Academy te recordamos que la cuota de '+deporteTxt(s)+' de '+label(month).toLowerCase()+' ('+eur.format(feeFor(s.id,month))+') debe abonarse durante la primera semana del mes, del 1 al 7 📅. Quedamos a la espera de tu pago. ¡Gracias! 🎾'}
@@ -1197,7 +1199,7 @@ function openMenu(){
       paste,pasteGo,file,
       h('div',{id:'restoreBox',class:'acts'}),
       rmsg),
-    h('hr'),h('div',{class:'hint',style:'text-align:center'},'IG Tennis · versión 29')
+    h('hr'),h('div',{class:'hint',style:'text-align:center'},'IG Tennis · versión 30')
   );
 }
 
