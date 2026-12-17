@@ -319,6 +319,78 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(150px 
 .mpv{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:14px;line-height:1.45;white-space:pre-wrap}
 .mblk textarea{width:100%}
 .seg{display:flex}
+/* ===== v35: hojas unificadas ===== */
+.sheet{padding-top:10px}
+.sheet::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+.shead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px}
+.shead h2{margin:0;font:700 22px/1.15 var(--head);letter-spacing:-.01em;min-width:0;display:block}
+.xclose{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--muted)}
+.xclose:active{filter:brightness(.92)}.xclose svg{width:15px;height:15px}
+.sheethd .shead{margin:0 0 14px}
+.sheet h3{font:700 12px var(--head);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:20px 6px 8px}
+.sheet .hint{margin:4px 6px 12px;line-height:1.4}
+.sheet .fld>label{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin:0 6px}
+.sheet .fld{gap:7px;margin-bottom:14px}
+.sheet .chk{flex-direction:row-reverse;justify-content:space-between;gap:12px;min-height:54px;padding:6px 14px;margin:0 0 10px;background:var(--surface);border:1px solid var(--line);border-radius:16px;font-size:15px;font-weight:500;box-shadow:inset 0 1px 0 var(--hi);cursor:pointer}
+.sheet .chk input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:51px;height:31px;border-radius:99px;background:var(--track);position:relative;transition:background .2s;margin:0;border:0}
+.sheet .chk input[type=checkbox]::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.3);transition:left .2s}
+.sheet .chk input[type=checkbox]:checked{background:#34C759}.sheet .chk input[type=checkbox]:checked::after{left:22px}
+.sgrp>.chk,.sgrp .chk{margin:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.sgrp>.chk+.chk,.sgrp .chk+.chk{border-top:1px solid var(--line)}
+.sheet .sgt{margin-top:20px}.sheet .sgt:first-of-type{margin-top:4px}
+.sheet .shead+.sgt{margin-top:2px}
+.sheet .sgrp+.chk,.sheet .fwdc{margin-top:10px}
+.sheet .sgrp+.sgt{margin-top:22px}
+.fgrp input:focus-visible{outline:none}
+.sheet .sgf{margin:8px 8px 14px}
+/* formularios agrupados */
+.sgrp.fgrp .fld{flex-direction:row;align-items:center;gap:10px;margin:0;padding:0 14px;min-height:52px}
+.sgrp.fgrp .fld+.fld{border-top:1px solid var(--line)}
+.fgrp .fld>label{flex:0 0 30%;font-size:15px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--fg);margin:0}
+.fgrp .fld>.cw,.fgrp .fld>input{flex:1;min-width:0}
+.fgrp .fld input{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;text-align:right;padding:12px 0;min-height:50px}
+.fgrp .cw>input{padding-right:34px}
+.sheet .seg{margin:0 0 4px}
+.sheet .acts{margin-top:18px}
+.sheet .qwrap input{border-radius:14px}
+/* lista del selector de alumnos */
+.pick{gap:0;margin:0 0 14px;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;max-height:300px;overflow-y:auto}
+.pick:empty{display:none}
+.pick:has(.empty){background:none;border:0}
+.pick .prow{border:0;border-radius:0;background:transparent;border-top:1px solid var(--line);min-height:60px}
+.pick .prow:first-child{border-top:0}
+.pick .empty{padding:14px 6px;text-align:center;color:var(--muted)}
+/* impagos */
+.mrow{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;margin:0 0 10px;box-shadow:inset 0 1px 0 var(--hi)}
+.mrow .ac{display:grid;grid-template-columns:1fr;gap:8px}.mrow .ac .btn{min-height:42px;padding:0 10px;font-size:14px}.mrow .ac .btn:only-child{grid-column:1/-1}
+/* cabecera de inicio con más aire */
+header{padding:14px 16px 14px;margin-bottom:12px}
+.brand{min-height:50px}
+.months{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.months .lbl b{font-size:23px;letter-spacing:-.01em}
+.months .lbl button{margin-top:2px}
+.fgrp .cx{display:none}.fgrp .cw:focus-within .cx:not([hidden]){display:block}
+/* bonos: el rojo de borrar solo aparece al deslizar */
+.bwrap{background:transparent;border-radius:22px}
+.bdel{opacity:0;transition:opacity .15s;border-radius:0 22px 22px 0}
+.bwrap:has(>.bono[style*="translateX(-"]) .bdel,.bwrap:has(>.bono[style*="translate3d(-"]) .bdel{opacity:1}
+.hb .bwrap{background:transparent}
+/* cruces más limpias */
+.xclose{width:30px;height:30px;background:rgba(120,130,125,.18);color:#6b756f}
+.xclose svg{width:12px;height:12px;stroke-width:3}
+.cx,.qx{font-size:0!important;line-height:0!important;color:transparent!important;width:26px!important;height:26px!important;background:rgba(120,130,125,.28) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.8' stroke-linecap='round'><path d='M6.5 6.5l11 11M17.5 6.5l-11 11'/></svg>") center/13px no-repeat!important}
+.cx[hidden],.qx[hidden]{display:none!important}
+.sheet{overscroll-behavior:contain}
+/* cruz de borrar estilo iOS: círculo pequeño y fino */
+.cx,.qx{width:34px!important;height:34px!important;border:7px solid transparent!important;background-clip:padding-box!important;background-color:rgba(142,142,147,.55)!important;background-size:14px!important;right:5px!important;box-shadow:none!important}
+.cx:active,.qx:active{background-color:rgba(142,142,147,.8)!important;filter:none}
+.cw.ta .cx{top:4px}
+/* proporciones exactas iOS: círculo de 18px, aspa fina y pequeña */
+.cx,.qx{border-width:8px!important;background-size:11px!important;background-color:rgba(142,142,147,.62)!important;right:4px!important}
+.cx:active,.qx:active{background-color:rgba(142,142,147,.9)!important}
+.cx,.qx{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'><path d='M5 5l14 14M19 5L5 19'/></svg>")!important}
+@media (prefers-color-scheme:dark){.cx,.qx{background-color:rgba(235,235,245,.3)!important}}
+:root[data-theme=dark] .cx,:root[data-theme=dark] .qx{background-color:rgba(235,235,245,.3)!important}
 </style>
 
 <div class="wrap">
@@ -459,7 +531,7 @@ function renderMonth(){
     h('div',null,h('div',{class:'k'},'Por cobrar'),h('div',{class:'v pend'},eur.format(T.pend))),
     h('div',{class:'bar',role:'progressbar','aria-valuenow':pct,'aria-valuemin':0,'aria-valuemax':100,'aria-label':'Porcentaje cobrado'},h('i',{style:'width:'+pct+'%'})),
     h('div',{class:'sub'},h('span',null,T.np+' de '+T.n+' alumnos al día'),h('span',null,'Total '+eur.format(T.total))),
-    DC?h('button',{class:'moro',onclick:openMorosos},h('span',null,'⚠ Morosos: '+DC),h('span',null,eur.format(debtTotal())+' ›')):'');
+    DC?h('button',{class:'moro',onclick:openMorosos},h('span',null,'⚠ Impagos: '+DC),h('span',null,eur.format(debtTotal())+' ›')):'');
   const all=monthStudents(month);
   const cnt={all:all.length,pend:all.filter(s=>!isPaid(s.id,month)).length,paid:all.filter(s=>isPaid(s.id,month)).length};
   $('#chips').replaceChildren(...[['all','Todos'],['pend','Pendientes'],['paid','Pagados']].map(([k,t])=>
@@ -538,7 +610,7 @@ function swipeable(row){
   return row}
 function askDelBono(id){
   const b=db.bonos.find(x=>x.id===id);if(!b)return;
-  openSheet(h('h2',null,'¿Borrar este bono?',h('button',{class:'iconbtn',onclick:()=>{closeSheet();render()},'aria-label':'Cerrar'},'✕')),
+  openSheet(sh('¿Borrar este bono?',()=>{closeSheet();render()}),
     h('div',{class:'hint'},'Se borrará el bono de '+b.name+' con sus '+plural(b.classes.length,'clase registrada','clases registradas')+'. No se puede deshacer.'),
     h('div',{class:'acts'},h('button',{class:'btn danger block',onclick:()=>{db.bonos=db.bonos.filter(x=>x.id!==id);save();closeSheet();render();toast('Bono borrado')}},'Sí, borrar bono'),
       h('button',{class:'btn ghost block',onclick:()=>{closeSheet();render()}},'No, conservar')))}
@@ -610,7 +682,7 @@ function autoRecibo(id,ids){
 function famPend(s){const k=s.fam?norm(s.fam):'';return k?db.students.filter(x=>x.id!==s.id&&x.fam&&norm(x.fam)===k&&inMonth(x.id,month)&&!isPaid(x.id,month)):[]}
 function askFam(s,pend){
   const names=pend.map(x=>first(x.name)),tot=pend.reduce((a,x)=>a+feeFor(x.id,month),0);
-  openSheet(h('h2',null,'Familia '+s.fam,h('button',{class:'iconbtn',onclick:closeSheet,'aria-label':'Cerrar'},'✕')),
+  openSheet(sh('Familia '+s.fam),
     h('div',{class:'hint'},first(s.name)+' está marcado como pagado. Aún faltan '+joinNames(names)+' ('+eur.format(tot)+'). ¿Marco también a '+(pend.length>1?'los demás':names[0])+' y envío un solo recibo?'),
     h('div',{class:'acts'},
       h('button',{class:'btn block',onclick:()=>{const m=db.paid[month]=db.paid[month]||{};pend.forEach(x=>m[x.id]=1);save();closeSheet();render();autoRecibo(s.id,[s.id].concat(pend.map(x=>x.id)))}},'Sí, marcar a los '+(pend.length+1)+' y enviar un solo recibo'),
@@ -639,7 +711,7 @@ function openWaBono(id){
       const raw=$('#wbPrice').value.trim(),pr=raw===''?null:num(raw);
       if(pr===null||!(pr>0)){msg.textContent='Escribe el precio del bono para hacer el recibo.';return}
       b.price=pr;b.paid=true;save();closeSheet();render();waOpen(bPhone(b),reciboMsg(bctx(b)))}},'Marcar como pagado y enviar recibo'))}
-  openSheet(h('h2',null,'Recibo del bono de '+first(b.name),h('button',{class:'iconbtn',onclick:closeSheet,'aria-label':'Cerrar'},'✕')),
+  openSheet(sh('Recibo del bono de '+first(b.name)),
     h('div',{class:'hint'},(bPhone(b)?'Se enviará al '+bPhone(b)+'. ':'Sin teléfono: elegirás el contacto en WhatsApp. ')+(b.paid?'Puedes cambiar el mensaje antes de enviar.':'Se marcará el bono como pagado.')),
   ...(b.paid&&b.price>0?[ta]:[priceF,msg]),acts)}
 function openWa(id){
@@ -652,7 +724,7 @@ function openWa(id){
   else{acts.append(h('button',{class:'btn block',onclick:()=>{waOpen(R.phone,ta.value);closeSheet()}},'Enviar recibo por WhatsApp (enlace)'));
     acts.append(h('button',{class:'btn ghost block',onclick:()=>sendReceipt(R,'Recibo de '+(R.fam||R.s.name)+' · '+label(month))},'Adjuntar PDF (elegir contacto)'));
     acts.append(h('button',{class:'btn ghost block',onclick:()=>dlFile(receiptPdf(R))},'Descargar recibo PDF'))}
-  openSheet(h('h2',null,p?'Recibo de '+(R.fam?'familia '+R.fam:first(s.name)):'Recordar a '+first(s.name),h('button',{class:'iconbtn',onclick:closeSheet,'aria-label':'Cerrar'},'✕')),
+  openSheet(sh(p?'Recibo de '+(R.fam?'familia '+R.fam:first(s.name)):'Recordar a '+first(s.name)),
     h('div',{class:'hint'},(R.phone?'Se enviará al '+R.phone+'. ':'Sin teléfono: elegirás el contacto en WhatsApp. ')+(R.items.length>1?'Un solo recibo con '+R.items.length+' alumnos. ':'')+'Puedes cambiar el mensaje antes de enviar.'),ta,acts)}
 const waDone=new Set();
 function openRefund(sid){
@@ -664,7 +736,7 @@ function openRefund(sid){
   const mon=h('select',{id:'rfM',style:'width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:inherit;font:inherit;padding:0 12px'});
   let k=month;const ml=[];for(let i=0;i<12;i++){ml.push(k);k=shift(k,-1)}
   ml.forEach(m=>mon.append(h('option',{value:m},label(m))));mon.value=month;
-  openSheet(h('h2',null,'Registrar devolución',h('button',{class:'iconbtn',onclick:closeSheet,'aria-label':'Cerrar'},'✕')),
+  openSheet(sh('Registrar devolución'),
     h('div',{class:'hint'},'El importe se resta del dinero cobrado del mes que elijas, en el resumen y en Datos.'),
     h('div',{class:'fld'},h('label',null,'Alumno'),sel),
     field('rfA','Importe devuelto (€)',{type:'text',inputmode:'decimal',placeholder:'Ej. 20'}),
@@ -684,7 +756,7 @@ function openRefunds(){
     const del=h('button',{class:'btn ghost',onclick:()=>{if(!sure){sure=true;del.textContent='Confirmar: borrar';return}db.refunds=db.refunds.filter(x=>x.id!==r.id);save();render();openRefunds();toast('Devolución borrada. El cobrado vuelve a sumar '+eur.format(r.amt))}},'Borrar');
     return h('div',{class:'mrow'},h('div',{class:'t'},h('span',null,r.name),h('b',null,'−'+eur.format(r.amt))),h('div',{class:'m'},label(r.m)+(r.why?' · '+r.why:'')+(r.date?' · '+fmtDay(r.date,true):'')),h('div',{class:'ac'},del))});
   const tot=Math.round(L.reduce((a,r)=>a+r.amt,0)*100)/100;
-  openSheet(h('h2',null,'Devoluciones',h('button',{class:'iconbtn',onclick:closeSheet,'aria-label':'Cerrar'},'✕')),
+  openSheet(sh('Devoluciones'),
     h('div',{class:'hint'},L.length?'Total devuelto: '+eur.format(tot)+'. Ya está descontado del cobrado de cada mes.':'Aún no hay devoluciones.'),
     h('div',{class:'acts'},h('button',{class:'btn block',onclick:()=>openRefund()},'Nueva devolución')),...rows)}
 function debts(){
@@ -721,13 +793,13 @@ function openMorosos(){
     const wa=h('button',{class:'btn'+(waDone.has(k)?' ghost':''),onclick:()=>{waDone.add(k);waOpen(bPhone(b),'Hola '+first(b.name)+', te escribo de '+BN()+'. Tienes pendiente el pago del bono de '+BONO+' clases ('+eur.format(b.price)+'). ¡Gracias! '+EM());wa.textContent='Enviado ✓';wa.className='btn ghost'}},waDone.has(k)?'Enviado ✓':'Recordar por WhatsApp');
     return h('div',{class:'mrow'},h('div',{class:'t'},h('span',null,b.name),h('b',null,eur.format(b.price))),h('div',{class:'m'},'Bono de '+BONO+' clases'+(bPhone(b)?'':' · sin teléfono')),h('div',{class:'ac'},wa))};
   box.append(...(D.length?[h('h3',null,'Cuotas atrasadas')].concat(D.map(rowD)):[]),...(B.length?[h('h3',{style:'margin-top:14px'},'Bonos sin pagar')].concat(B.map(rowB)):[]));
-  openSheet(h('h2',null,'Morosos',h('button',{class:'iconbtn',onclick:closeSheet,'aria-label':'Cerrar'},'✕')),
+  openSheet(sh('Impagos'),
     h('div',{class:'hint'},(D.length||B.length)?'Debido en total: '+eur.format(debtTotal())+'. Las cuotas del mes en curso no cuentan aquí: están en «Pendientes». WhatsApp se abre con el mensaje listo; tú solo das a enviar.':'No hay nadie con pagos atrasados. 🎉'),box)}
 function openWaAll(){
   const pend=monthStudents(month).filter(s=>!isPaid(s.id,month));
   const rows=pend.map(s=>{const b=h('button',{class:'btn'+(waDone.has(s.id+month)?' ghost':''),style:'min-height:40px;padding:0 14px',onclick:()=>{waDone.add(s.id+month);waOpen(s.phone,remindText(s));b.textContent='Enviado ✓';b.className='btn ghost';b.style.cssText='min-height:40px;padding:0 14px'}},waDone.has(s.id+month)?'Enviado ✓':'WhatsApp');
     return h('div',{style:'display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)'},h('div',{style:'min-width:0'},h('div',{style:'font-weight:600'},s.name),h('div',{class:'s',style:'font-size:13px;color:var(--muted)'},(s.phone||'Sin teléfono')+' · '+eur.format(share(s,month)))),b)});
-  openSheet(h('h2',null,'Recordar pendientes',h('button',{class:'iconbtn',onclick:closeSheet,'aria-label':'Cerrar'},'✕')),
+  openSheet(sh('Recordar pendientes'),
     h('div',{class:'hint'},'WhatsApp no deja enviar a varios de golpe: pulsa uno a uno, se abre el chat con el mensaje listo y solo tienes que dar a enviar.'),...rows)}
 let sper='all';
 function bars(rows,fmt){const mx=Math.max(1,...rows.map(r=>r.v));return h('div',{class:'sbars'},...rows.map(r=>h('div',{class:'sbr'},h('div',{class:'sl'},h('span',null,r.l),h('b',null,fmt?fmt(r.v):String(r.v))),h('div',{class:'sb'},h('i',{style:'width:'+Math.max(r.v?3:0,r.v/mx*100)+'%'+(r.c?';background:'+r.c:'')})))))}
@@ -837,7 +909,7 @@ function addClase(id){
   const b=db.bonos.find(x=>x.id===id);if(!b||bonoDone(b))return;
   b.classes.push({date:todayIso()});save();render();
   if(bonoDone(b)){const n=doneCount(b.name);
-    openSheet(h('h2',null,'¡Bono completado!',h('button',{class:'iconbtn',onclick:closeSheet,'aria-label':'Cerrar'},'✕')),
+    openSheet(sh('¡Bono completado!'),
       h('div',{class:'hint'},b.name+' ha hecho las '+BONO+' clases. El bono pasa al historial: ya lleva '+plural(n,'bono completado','bonos completados')+'.'),
       h('div',{class:'acts'},h('button',{class:'btn block',onclick:()=>{renewBono(id);closeSheet()}},'Crear bono nuevo para '+b.name),h('button',{class:'btn ghost block',onclick:closeSheet},'Ahora no')));
     return}
@@ -849,15 +921,15 @@ function openClase(id,i){
   const acts=h('div',{class:'acts'});
   acts.append(h('button',{class:'btn block',onclick:()=>{if(!inp.value){msg.textContent='Elige un día.';return}c.date=inp.value;b.classes.sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:0);save();closeSheet();render();toast('Día cambiado')}},'Guardar día'),
     h('button',{class:'btn danger block',onclick:()=>{acts.replaceChildren(h('div',{class:'hint'},'Se quitará la clase del '+fmtDay(c.date)+' del bono de '+b.name+'.'),h('button',{class:'btn danger block',onclick:()=>{b.classes.splice(i,1);save();closeSheet();render();toast('Clase quitada')}},'Sí, quitar clase'),h('button',{class:'btn ghost block',onclick:()=>openClase(id,i)},'No, conservar'))}},'Quitar esta clase'));
-  openSheet(h('h2',null,'Clase '+(i+1)+' de '+b.name,h('button',{class:'iconbtn',onclick:closeSheet,'aria-label':'Cerrar'},'✕')),
+  openSheet(sh('Clase '+(i+1)+' de '+b.name),
     h('div',{class:'hint'},'Registrada el '+fmtDay(c.date,true)+'.'),h('div',{class:'fld'},h('label',{for:'cDate'},'Día de la clase'),inp),msg,acts)}
 function openBono(id){
   const b=id?db.bonos.find(x=>x.id===id):null;
   const msg=h('div',{class:'msg err',role:'alert'});
   const dl=h('datalist',{id:'bNames'},...db.students.slice().sort(byName).map(s=>h('option',{value:s.name})));
-  const nameF=h('div',{class:'fld'},h('label',{for:'bName'},'Nombre del alumno'),h('input',{id:'bName',type:'text',value:b?b.name:'',placeholder:'Nombre y apellidos',autocomplete:'off',autocapitalize:'words',list:'bNames'}),dl);
-  const phoneF=field('bPhone','Teléfono (opcional)',{type:'tel',value:b?(b.phone||''):'',placeholder:'600 000 000'});
-  const priceF=field('bPrice','Precio del bono (€, opcional)',{type:'text',inputmode:'decimal',value:b&&b.price!=null?String(b.price).replace('.',','):'',placeholder:'Ej. 200'});
+  const nameF=h('div',{class:'fld'},h('label',{for:'bName'},'Nombre'),h('input',{id:'bName',type:'text',value:b?b.name:'',placeholder:'Nombre y apellidos',autocomplete:'off',autocapitalize:'words',list:'bNames'}),dl);
+  const phoneF=field('bPhone','Teléfono',{type:'tel',value:b?(b.phone||''):'',placeholder:'600 000 000'});
+  const priceF=field('bPrice','Precio (€)',{type:'text',inputmode:'decimal',value:b&&b.price!=null?String(b.price).replace('.',','):'',placeholder:'Ej. 200'});
   const paidC=h('input',{type:'checkbox',id:'bPaid',checked:b?!!b.paid:true});
   const acts=h('div',{class:'acts'});
   acts.append(h('button',{class:'btn block',onclick:()=>{
@@ -869,7 +941,7 @@ function openBono(id){
     if(b){b.name=name;b.phone=phone;b.price=price;b.paid=paid}else{nb={id:uid(),name,phone,created:todayIso(),classes:[],price,paid};db.bonos.push(nb)}
     save();closeSheet();render();toast(b?'Cambios guardados':'Bono creado');if(nb.paid&&!was)autoReciboBono(nb)}},b?'Guardar cambios':'Crear bono de '+BONO+' clases'));
   if(b)acts.append(h('button',{class:'btn danger block',onclick:()=>{acts.replaceChildren(h('div',{class:'hint'},'Se borrará el bono de '+b.name+' con sus '+b.classes.length+' clases registradas. No se puede deshacer.'),h('button',{class:'btn danger block',onclick:()=>{db.bonos=db.bonos.filter(x=>x.id!==b.id);save();closeSheet();render();toast('Bono borrado')}},'Sí, borrar bono'),h('button',{class:'btn ghost block',onclick:()=>openBono(id)},'No, conservar'))}},'Borrar bono'));
-  openSheet(h('h2',null,b?'Editar bono':'Nuevo bono',h('button',{class:'iconbtn',onclick:closeSheet,'aria-label':'Cerrar'},'✕')),nameF,phoneF,priceF,h('label',{class:'chk'},paidC,'Ya ha pagado (enviar recibo por WhatsApp)'),msg,acts)}
+  openSheet(sh(b?'Editar bono':'Nuevo bono'),gt('Alumno'),h('div',{class:'sgrp fgrp'},nameF,phoneF),gt('Bono'),h('div',{class:'sgrp fgrp'},priceF),h('div',{class:'sgf'},'Teléfono y precio son opcionales.'),h('label',{class:'chk'},paidC,'Ya ha pagado (enviar recibo por WhatsApp)'),msg,acts)}
 function renewBono(id){const b=db.bonos.find(x=>x.id===id);if(!b)return;db.bonos.push({id:uid(),name:b.name,phone:b.phone||'',created:todayIso(),classes:[],price:b.price!=null?b.price:null,paid:false});save();render();toast('Nuevo bono de '+BONO+' clases para '+b.name)}
 function toggle(id){
   const m=db.paid[month]=db.paid[month]||{};
@@ -892,14 +964,16 @@ function addClears(root){
     b.addEventListener('click',()=>{el.value='';el.dispatchEvent(new Event('input',{bubbles:true}));b.hidden=true;el.focus()});
     el.addEventListener('input',()=>{b.hidden=!el.value});w.append(b)})}
 function openSheet(...kids){const s=$('#sheet');s.replaceChildren(...kids.filter(Boolean));addClears(s);$('#scrim').hidden=false;s.scrollTop=0}
-function closeSheet(){$('#scrim').hidden=true;$('#sheet').replaceChildren()}
+let RET=null;
+function closeSheet(back){const r=back===true?RET:null;RET=null;$('#scrim').hidden=true;$('#sheet').replaceChildren();if(r)r()}
+function sh(t,fn){const b=h('button',{type:'button',class:'xclose',onclick:fn||(()=>closeSheet(true)),'aria-label':'Cerrar'});b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>';return h('div',{class:'shead'},h('h2',null,t),b)}
 function field(id,lab,attrs){return h('div',{class:'fld'},h('label',{for:id},lab),h('input',Object.assign({id},attrs)))}
 
 function openPicker(){
   const list=h('div',{class:'pick'});
   const inp=h('input',{type:'search',id:'pQ',placeholder:'Buscar alumno por nombre',autocomplete:'off','aria-label':'Buscar alumno por nombre'});
-  const bP=h('button',{'aria-pressed':'true'},'Añadir como pagado');
-  const bN=h('button',{'aria-pressed':'false'},'Añadir como pendiente');
+  const bP=h('button',{'aria-pressed':'true'},'Pagado');
+  const bN=h('button',{'aria-pressed':'false'},'Pendiente');
   const setMode=v=>{addPaid=v;bP.setAttribute('aria-pressed',String(v));bN.setAttribute('aria-pressed',String(!v))};
   bP.onclick=()=>setMode(true);bN.onclick=()=>setMode(false);setMode(addPaid);
   function fill(){
@@ -917,10 +991,9 @@ function openPicker(){
   const px=h('button',{type:'button',class:'qx',hidden:true,'aria-label':'Borrar búsqueda',onclick:()=>{inp.value='';px.hidden=true;fill();inp.focus()}},'✕');
   inp.addEventListener('input',()=>{px.hidden=!inp.value;fill()});
   openSheet(
-    h('h2',null,'Añadir a '+label(month),h('button',{class:'iconbtn',onclick:closeSheet,'aria-label':'Cerrar'},'✕')),
-    h('div',{class:'seg'},bP,bN),h('div',{class:'qwrap'},inp,px),list,
+    sh('Añadir a '+label(month)),
+    gt('Añadir como'),h('div',{class:'seg'},bP,bN),gt('Alumnos guardados'),h('div',{class:'qwrap'},inp,px),h('div',{style:'height:10px'}),list,grp(srow({ic:'plus',col:'#16A34A',t:'Crear alumno nuevo',s:'Para alguien que aún no está en tu lista',go:()=>openStudent()})),
     h('div',{class:'acts'},
-      h('button',{class:'btn ghost block',onclick:()=>openStudent()},'Crear alumno nuevo'),
       h('button',{class:'btn block',onclick:closeSheet},'Listo')));
   fill();
 }
@@ -934,24 +1007,22 @@ function openStudent(id,pre){pre=pre||{};
   const paidC=h('input',{type:'checkbox',id:'fPaid',checked:true});
   let sel=s&&s.sports?s.sports.slice():(pre.sports?pre.sports.slice():(spHas(view)?[view]:(SPS().length===1?[SPS()[0].id]:[])));
   const sbtn=k=>{const b=h('button',{type:'button','aria-pressed':String(sel.includes(k))},SPN(k));b.onclick=()=>{sel=sel.includes(k)?sel.filter(x=>x!==k):sel.concat(k);b.setAttribute('aria-pressed',String(sel.includes(k)))};return b};
-  const sportFld=h('div',{class:'fld'},h('label',null,SPS().length>1?'Deporte (puedes elegir varios)':'Deporte'),h('div',{class:'seg multi',style:'margin:0;flex-wrap:wrap'},...SPS().map(x=>sbtn(x.id))));
+  const sportFld=h('div',null,gt(SPS().length>1?'Deporte (puedes elegir varios)':'Deporte'),h('div',{class:'seg multi',style:'margin:0;flex-wrap:wrap'},...SPS().map(x=>sbtn(x.id))));
   const body=[
-    h('h2',null,s?'Editar alumno':'Nuevo alumno',h('button',{class:'iconbtn',onclick:closeSheet,'aria-label':'Cerrar'},'✕')),
-    field('fName','Nombre',{type:'text',value:s?s.name:'',placeholder:'Nombre y apellidos',autocomplete:'off',autocapitalize:'words'}),
+    sh(s?'Editar alumno':'Nuevo alumno'),
+    gt('Alumno'),h('div',{class:'sgrp fgrp'},field('fName','Nombre',{type:'text',value:s?s.name:'',placeholder:'Nombre y apellidos',autocomplete:'off',autocapitalize:'words'}),field('fPhone','Teléfono',{type:'tel',name:'tel-alumno',autocomplete:'off',value:s?(s.phone||''):(pre.phone||''),placeholder:'Opcional'})),
     sportFld,
-    field('fFee','Cuota de '+label(month)+' (€)',{type:'text',inputmode:'decimal',value:fee===''?'':String(fee).replace('.',','),placeholder:'Ej. 45'}),
-    s?h('label',{class:'chk'},fwd,'Aplicar también a los meses siguientes'):null,
-    field('fPhone','Teléfono (opcional)',{type:'tel',name:'tel-alumno',autocomplete:'off',value:s?(s.phone||''):(pre.phone||''),placeholder:'600 000 000'}),
-    (()=>{const dl=h('datalist',{id:'famList'});[...new Set(db.students.map(x=>x.fam).filter(Boolean))].forEach(f=>dl.append(h('option',{value:f})));const f=field('fGrp','Agrupar recibos (opcional): nombre de la familia',{type:'text',list:'famList',name:'grp-recibo',autocomplete:'off',autocorrect:'off',spellcheck:'false','data-lpignore':'true','data-form-type':'other',value:s?(s.fam||''):(pre.fam||''),placeholder:'Ej. García',autocomplete:'off'});f.append(dl);return f})(),
+    gt('Cuota de '+label(month)),h('div',{class:'sgrp fgrp'},field('fFee','Importe (€)',{type:'text',inputmode:'decimal',value:fee===''?'':String(fee).replace('.',','),placeholder:'Ej. 45'})),
+    s?h('label',{class:'chk fwdc'},fwd,'Aplicar también a los meses siguientes'):null,
+    (()=>{const dl=h('datalist',{id:'famList'});[...new Set(db.students.map(x=>x.fam).filter(Boolean))].forEach(f=>dl.append(h('option',{value:f})));const f=field('fGrp','Familia',{type:'text',list:'famList',name:'grp-recibo',autocomplete:'off',autocorrect:'off',spellcheck:'false','data-lpignore':'true','data-form-type':'other',value:s?(s.fam||''):(pre.fam||''),placeholder:'Ej. García',autocomplete:'off'});f.append(dl);return h('div',null,gt('Familia (opcional)'),h('div',{class:'sgrp fgrp'},f),h('div',{class:'sgf'},'Agrupa en un solo recibo a hermanos o familiares.'))})(),
     (()=>{const others=db.students.filter(x=>!s||x.id!==s.id).sort(byName);if(!others.length)return null;
       const f0=s?(s.fam||''):(pre.fam||'');
-      const box=h('div',{class:'fld'},h('label',null,'Añadir alumnos que ya tienes a esta familia'));
-      const lst=h('div',{id:'famMem',style:'max-height:190px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)'});
+      const box=h('div',null,gt('Alumnos de esta familia'));
+      const lst=h('div',{id:'famMem',class:'sgrp',style:'max-height:230px;overflow:auto'});
       others.forEach(x=>{const cb=h('input',{type:'checkbox',value:x.id,checked:!!(f0&&x.fam&&norm(x.fam)===norm(f0))});
-        lst.append(h('label',{class:'chk',style:'padding:10px 12px;margin:0;border-bottom:1px solid var(--line)'},cb,x.name+(x.fam&&norm(x.fam)!==norm(f0)?' (familia '+x.fam+')':'')))});
+        lst.append(h('label',{class:'chk'},cb,x.name+(x.fam&&norm(x.fam)!==norm(f0)?' (familia '+x.fam+')':'')))});
       box.append(lst);return box})(),
-    s?null:h('label',{class:'chk'},addM,'Añadir a '+label(month)),
-    s?null:h('label',{class:'chk'},paidC,'Ya ha pagado'),
+    s?null:gt('Al guardar'),s?null:h('div',{class:'sgrp'},h('label',{class:'chk'},addM,'Añadir a '+label(month)),h('label',{class:'chk'},paidC,'Ya ha pagado')),
     msg
   ];
   const acts=h('div',{class:'acts'});
@@ -1286,7 +1357,7 @@ function applyRemote(r){
 function okPush(j,sh){setCcfg({ver:j.version,hash:sh,dirty:false,synced:new Date().toISOString(),err:''})}
 function cloudConflict(r,first){
   const msg=h('div',{class:'msg',role:'status'});
-  openSheet(h('h2',null,'Datos en la nube',h('button',{class:'iconbtn',onclick:closeSheet,'aria-label':'Cerrar'},'✕')),
+  openSheet(sh('Datos en la nube'),
     h('div',{class:'warn'},first?'Tu cuenta ya tiene datos guardados en la nube y este móvil también tiene datos distintos.':'Hay cambios más nuevos en la nube y también cambios en este móvil que no se han subido.'),
     h('div',{class:'hint'},'Elige cuáles quieres conservar. Antes de reemplazar los de este móvil se guarda una copia por seguridad.'),
     h('div',{class:'acts'},
@@ -1337,7 +1408,7 @@ function openCloudAuth(mode){
         cAsked=false;closeSheet();toast('Sesión iniciada');await cloudSync(true).catch(()=>{});if(!(brandRaw()||{}).done&&localEmpty())openBrandSetup(true);else openMenu()}
       else{msg.className='msg ok';msg.textContent='Cuenta creada. Te hemos enviado un correo para confirmarla; después vuelve aquí y pulsa «Entrar».';go.disabled=false}
     }catch(e){msg.className='msg err';msg.textContent=e.message;go.disabled=false}};
-  openSheet(h('h2',null,up?'Crear cuenta':'Entrar',h('button',{class:'iconbtn',onclick:closeSheet,'aria-label':'Cerrar'},'✕')),
+  openSheet(sh(up?'Crear cuenta':'Entrar'),
     h('div',{class:'hint'},up?'Con tu cuenta tus datos se guardan en la nube y los ves en cualquier dispositivo. Nadie más puede verlos.':'Entra con la cuenta que creaste.'),
     em,pw,go,
     up?null:h('button',{class:'btn ghost block',onclick:async()=>{
@@ -1416,7 +1487,7 @@ async function saveFileBackup(){
   db.lastBackup=new Date().toISOString();save();setBcfg({lastAuto:mkey(new Date())})}
 function openMonthlyAsk(){
   const msg=h('div',{class:'msg',role:'status'});
-  openSheet(h('h2',null,'Copia del mes',h('button',{class:'iconbtn',onclick:closeSheet,'aria-label':'Cerrar'},'✕')),
+  openSheet(sh('Copia del mes'),
     h('div',{class:'hint'},'Empieza un mes nuevo: toca guardar tu copia de seguridad mensual. Si configuras Google Drive en Ajustes, se hará sola.'),
     h('div',{class:'acts'},
       h('button',{class:'btn block',onclick:async()=>{try{await saveFileBackup();closeSheet();render();toast('Copia mensual guardada')}catch(e){if(!(e&&e.name==='AbortError')){msg.className='msg err';msg.textContent='No se pudo guardar. Prueba desde Ajustes.'}}}},'Guardar copia ahora'),
@@ -1465,12 +1536,12 @@ document.addEventListener('visibilitychange',()=>{
   if(document.hidden){hiddenAt=Date.now()}
   else if(lockOn()&&hiddenAt&&Date.now()-hiddenAt>60000){showLock(true)}});
 /* ===== Ajustes: componentes y pantallas ===== */
-const SIC_P={user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',cloud:'<path d="M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9.5 4.5 4.5 0 0 1 17.5 18z"/>',school:'<path d="M3 10l9-5 9 5-9 5z"/><path d="M7 12.5V17c2 2 8 2 10 0v-4.5"/>',ball:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/>',phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',brush:'<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2s0-2 1.5-2h2a3 3 0 0 0 3-3c0-5-4-11-8-11z"/><circle cx="8" cy="11" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="10" r="1"/>',doc:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',refund:'<path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/>',alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',tag:'<path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8.5" r="1"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',save:'<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>',reset:'<path d="M4 12a8 8 0 1 1 3 6.2"/><path d="M4 20v-4h4"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',msg:'<path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/>'};
+const SIC_P={plus:'<path d="M12 5v14M5 12h14"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',cloud:'<path d="M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9.5 4.5 4.5 0 0 1 17.5 18z"/>',school:'<path d="M3 10l9-5 9 5-9 5z"/><path d="M7 12.5V17c2 2 8 2 10 0v-4.5"/>',ball:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/>',phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',brush:'<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2s0-2 1.5-2h2a3 3 0 0 0 3-3c0-5-4-11-8-11z"/><circle cx="8" cy="11" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="10" r="1"/>',doc:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',refund:'<path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/>',alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',tag:'<path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8.5" r="1"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',save:'<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>',reset:'<path d="M4 12a8 8 0 1 1 3 6.2"/><path d="M4 20v-4h4"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',msg:'<path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/>'};
 function sic(n){const t=document.createElement('span');t.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(SIC_P[n]||'')+'</svg>';return t.firstChild}
 function gt(t){return h('div',{class:'sgt'},t)}
 function grp(...r){return h('div',{class:'sgrp'},...r)}
 function gf(t){return h('div',{class:'sgf'},t)}
-function shd(title,back,lbl){return h('div',{class:'sheethd'},back?h('button',{type:'button',class:'sback',onclick:back},'‹ '+(lbl||'Atrás')):null,h('h2',null,title,h('button',{class:'iconbtn',onclick:closeSheet,'aria-label':'Cerrar'},'✕')))}
+function shd(title,back,lbl){return h('div',{class:'sheethd'},back?h('button',{type:'button',class:'sback',onclick:back},'‹ '+(lbl||'Atrás')):null,sh(title))}
 function srow(o){
   const body=[h('span',{class:'sic',style:'background:'+o.col},sic(o.ic)),h('span',{class:'stx'},h('b',null,o.t),o.s?h('small',null,o.s):null),(o.v!==undefined&&o.v!==''&&o.v!==null)?h('span',{class:'sv'},o.v):null,o.tog||(o.go?h('span',{class:'chev'},'›'):null)];
   if(o.go)return h('button',{class:'srow'+(o.danger?' dng':''),type:'button',onclick:o.go},...body);
@@ -1550,7 +1621,7 @@ function sRecibos(back){const b=brand(),me=()=>sRecibos(back),grid=h('div',{clas
     gf('Salen en una línea al pie del recibo. Déjalos en blanco si no quieres mostrarlos.'))}
 function sMensajes(back){const me=()=>sMensajes(back);
   const S={nombre:'Ana',academia:BN(),deporte:'tenis',mes:'diciembre 2026',importe:'40 €',emoji:EM(),pago:'de la cuota de tenis de diciembre 2026 (40 €)',enlace:'https://…/recibo',deuda:'la cuota de tenis de noviembre 2026 (40 €) sigue pendiente y debe abonarse'};
-  const defs=[['remind','Recordatorio de pago','Se envía desde la lista del mes para pedir la cuota.',['nombre','deporte','mes','importe','academia','emoji']],['receipt','Recibo al cobrar','Se envía al marcar «pagado». Debe llevar {enlace}.',['nombre','pago','enlace','academia','emoji']],['moro','Aviso a morosos','Se envía desde Morosos.',['nombre','deuda','academia','emoji']]];
+  const defs=[['remind','Recordatorio de pago','Se envía desde la lista del mes para pedir la cuota.',['nombre','deporte','mes','importe','academia','emoji']],['receipt','Recibo al cobrar','Se envía al marcar «pagado». Debe llevar {enlace}.',['nombre','pago','enlace','academia','emoji']],['moro','Aviso de impago','Se envía desde Impagos.',['nombre','deuda','academia','emoji']]];
   const blocks=defs.map(([k,t,d,vars])=>{
     const ta=h('textarea',{id:'tpl_'+k,maxlength:'600',rows:'5'});ta.value=msgTpl(k);const pv=h('div',{class:'mpv'}),msg=h('div',{class:'msg',role:'status'});
     const upd=()=>{pv.textContent=fillTpl(ta.value,S)};ta.addEventListener('input',upd);upd();
@@ -1562,7 +1633,7 @@ function sMensajes(back){const me=()=>sMensajes(back);
     return h('div',{class:'mblk'},gt(t),h('div',{class:'hint'},d),ta,h('div',{class:'hint',style:'margin:8px 0 4px'},'Toca para insertar:'),chips,h('div',{class:'hint',style:'margin:10px 0 4px'},'Así se verá:'),pv,h('div',{class:'acts2',style:'margin-top:10px'},h('button',{type:'button',class:'btn',onclick:save},'Guardar'),h('button',{type:'button',class:'btn ghost',onclick:reset},'Restablecer')),msg)});
   openSheet(shd('Mensajes de WhatsApp',back,'Personalizar'),...blocks)}
 
-function openMenu(){
+function openMenu(){RET=null;
   const lmsg=h('div',{class:'msg',role:'status'});
   const bmsg=h('div',{class:'msg',role:'status'});
   const rmsg=h('div',{class:'msg',role:'status'});
@@ -1644,8 +1715,8 @@ function openMenu(){
     grp(srow({ic:'brush',col:bb.color,t:'Personalizar la app',s:bb.name+' · '+bb.sports.map(x=>x.n).join(', '),go:()=>sPersonal(home)})),
     gt('Cobros'),
     grp(
-      srow({ic:'refund',col:'#0EA5E9',t:'Devoluciones',s:'Dinero que devuelves a un alumno',v:nRef||'',go:()=>{closeSheet();openRefunds()}}),
-      srow({ic:'alert',col:'#EF4444',t:'Morosos',s:'Cuotas y bonos sin pagar',v:nMor||'',go:()=>{closeSheet();openMorosos()}}),
+      srow({ic:'refund',col:'#0EA5E9',t:'Devoluciones',s:'Dinero que devuelves a un alumno',v:nRef||'',go:()=>{RET=openMenu;openRefunds()}}),
+      srow({ic:'alert',col:'#EF4444',t:'Impagos',s:'Cuotas y bonos sin pagar',v:nMor||'',go:()=>{RET=openMenu;openMorosos()}}),
       srow({ic:'tag',col:'#F59E0B',t:'Cuota del mes para todos',s:'La misma cuota a todos los alumnos del mes',go:()=>openSheet(shd('Cuota del mes',home,'Ajustes'),
     h('div',{class:'hint'},'Pon la misma cuota a todos los alumnos que están en '+label(month)+'.'),
     field('bFee','Cuota (€)',{type:'text',inputmode:'decimal',placeholder:'Ej. 50'}),
@@ -1708,7 +1779,7 @@ function openMenu(){
       rmsg)
       ))})),
     lmsg,
-    h('div',{class:'sgf',style:'text-align:center;margin-top:18px'},'IG Tennis · versión 34')
+    h('div',{class:'sgf',style:'text-align:center;margin-top:18px'},'IG Tennis · versión 35')
   );
 }
 
@@ -1729,8 +1800,24 @@ function showHoras(){const f=$('#horasFrame');if(!f.getAttribute('src'))f.src='h
 window.addEventListener('resize',sizeHoras);
 $('#menuBtn').onclick=openMenu;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(autoBackup,600)});setTimeout(autoBackup,1800);
-$('#scrim').addEventListener('click',e=>{if(e.target.id==='scrim')closeSheet()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#scrim').hidden)closeSheet()});
+$('#scrim').addEventListener('click',e=>{if(e.target.id==='scrim')closeSheet(true)});
+(function(){const sheet=$('#sheet'),scrim=$('#scrim');let y0=0,dy=0,t0=0,drag=false,armed=false;
+const reset=()=>{sheet.style.transition='transform .22s ease';sheet.style.transform='';setTimeout(()=>{sheet.style.transition=''},240)};
+const start=y=>{y0=y;dy=0;t0=Date.now();armed=true;drag=false};
+const move=(y,ev)=>{if(!armed)return;dy=y-y0;
+ if(!drag){if(dy>8&&sheet.scrollTop<=0){drag=true;sheet.style.transition='none'}else{if(dy<-4)armed=false;return}}
+ if(ev&&ev.cancelable)ev.preventDefault();
+ const v=Math.max(0,dy);sheet.style.transform='translateY('+v+'px)';scrim.style.background='rgba(0,0,0,'+(.3*Math.max(0,1-v/500))+')'};
+const end=()=>{if(!armed)return;armed=false;scrim.style.background='';if(!drag)return;drag=false;
+ const fast=dy/Math.max(1,Date.now()-t0)>0.6;
+ if(dy>110||(fast&&dy>40)){sheet.style.transition='transform .2s ease-in';sheet.style.transform='translateY(110%)';setTimeout(()=>{sheet.style.transition='';sheet.style.transform='';closeSheet(true)},190)}else reset()};
+sheet.addEventListener('touchstart',e=>{if(e.touches.length===1)start(e.touches[0].clientY)},{passive:true});
+sheet.addEventListener('touchmove',e=>move(e.touches[0].clientY,e),{passive:false});
+sheet.addEventListener('touchend',end);sheet.addEventListener('touchcancel',end);
+sheet.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.target.closest('.shead,.sheethd')&&!e.target.closest('button')){start(e.clientY);const mv=ev=>move(ev.clientY),up=()=>{end();removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};addEventListener('pointermove',mv);addEventListener('pointerup',up)}});
+})();
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#scrim').hidden)closeSheet(true)});
 
 load();render();if(!cloudLanding())brandBoot();cloudBoot();if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__rl){window.__rl=1;location.reload()}})}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
