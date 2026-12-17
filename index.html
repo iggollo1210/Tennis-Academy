@@ -329,6 +329,13 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(150px 
 .mpv{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:14px;line-height:1.45;white-space:pre-wrap}
 .mblk textarea{width:100%}
 .seg{display:flex}
+/* v39: la marca solo en Tenis/Pádel; en el resto solo el menú */
+header.nb .brand{justify-content:flex-end;min-height:0}
+header.nb .brand h1{display:none}
+header.nb:not(.nm){display:flex;align-items:center;gap:10px;padding:10px 12px}
+header.nb:not(.nm) .brand{order:2;flex:none}
+header.nb:not(.nm) .months{order:1;flex:1;min-width:0;margin:0;padding:0;border:0}
+header.nb.nm{background:transparent!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:0!important;margin-bottom:6px}
 /* ===== v35: hojas unificadas ===== */
 .sheet{padding-top:10px}
 .sheet::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
@@ -576,6 +583,7 @@ function render(){
   if(sport!=='all'&&!_spm.has(sport))sport='all';
   const cur=mkey(new Date()),isM=_spm.has(view),isB=view==='bonos',isH=view==='horas',isS=view==='stats',grp=_sp.length>2;
   if(isM)lastSp=view;
+  {const hd=document.querySelector('header');hd.classList.toggle('nb',!isM);hd.classList.toggle('nm',!isM&&(isB||isH||isS))}
   buildTabs();document.querySelectorAll('#spTabs .tab').forEach(b=>b.setAttribute('aria-selected',String(isM&&(b.dataset.sp==='*'||b.dataset.sp===view))));
   $('#tabAll').setAttribute('aria-selected',String(view==='all'));
   $('#tabBonos').setAttribute('aria-selected',String(isB));
@@ -1901,7 +1909,7 @@ function openMenu(){RET=null;
       rmsg)
       ))})),
     lmsg,
-    h('div',{class:'sgf',style:'text-align:center;margin-top:18px'},'IG Tennis · versión 38')
+    h('div',{class:'sgf',style:'text-align:center;margin-top:18px'},'IG Tennis · versión 39')
   );
 }
 
