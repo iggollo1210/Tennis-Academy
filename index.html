@@ -1388,7 +1388,8 @@ function openBrandSetup(first){
     msg,
     h('button',{type:'button',class:'btn block',onclick:save},first&&!cur.done?'Empezar':'Guardar'),
     first&&!cur.done?null:h('button',{type:'button',class:'btn ghost block',onclick:closeSetup},'Cancelar'),
-    first&&!cur.done&&cloudOn()?h('button',{type:'button',class:'btn ghost block',onclick:()=>{closeSetup();openCloudAuth('in')}},'Ya tengo cuenta: Entrar'):null);
+    first&&!cur.done&&cloudOn()?h('button',{type:'button',class:'btn ghost block',onclick:()=>{closeSetup();openCloudAuth('in')}},'Ya tengo cuenta: Entrar'):null,
+    first&&!cur.done?h('button',{type:'button',class:'btn ghost block',onclick:()=>{closeSetup();openRecover(()=>{closeSheet();openBrandSetup(true)})}},'Ya usaba la app en el navegador: recuperar mis datos'):null);
   document.body.append(h('div',{id:'setup',class:'setup',role:'dialog','aria-modal':'true'},box));
   drawPrev();drawSw();drawSp();drawIcoSeg();drawThumbs();if(!d.name)setTimeout(()=>nameI.focus(),150)}
 function brandBoot(){
@@ -1747,12 +1748,33 @@ function sShare(back){
     h('div',{class:'sgf'},'Cada persona que la abre empieza con su propia academia vacía y sus datos se guardan solo en su móvil (o en su cuenta, si la crea). Tú no ves sus datos ni ellos los tuyos.'),
     h('div',{class:'sgf'},'Si la abren desde WhatsApp, que usen «Abrir en Safari» (iPhone) o «Abrir en Chrome» (Android) para poder instalarla.')))}
 function instSteps(k){const L=k==='ios'?['Abre el enlace en Safari. Si te llegó por WhatsApp, pulsa el icono de la brújula «Abrir en Safari».','Toca el botón Compartir (el cuadrado con una flecha hacia arriba).','Baja y elige «Añadir a pantalla de inicio».','Pulsa «Añadir». Ya tienes el icono como una app más.']:['Abre el enlace en Chrome. Si te llegó por WhatsApp, toca ⋮ y «Abrir en Chrome».','Pulsa ⋮ (menú de arriba a la derecha).','Elige «Instalar aplicación» o «Añadir a pantalla de inicio».','Confirma. Ya tienes el icono como una app más.'];return h('ol',{class:'steps'},...L.map(t=>h('li',null,t)))}
+async function copyTransfer(btn,msg){
+  try{await navigator.clipboard.writeText(snapshot());btn.textContent='Datos copiados ✓';msg.className='msg ok';msg.textContent='Listo. Instala la app, ábrela y pulsa «Recuperar mis datos» en la primera pantalla.'}
+  catch(e){btn.textContent='Copiar mis datos';msg.className='msg err';msg.textContent='No se pudo copiar. Crea una cuenta en Ajustes para que tus datos vuelvan solos.'}}
+function transferCard(){
+  const msg=h('div',{class:'msg',role:'status'});
+  const b=h('button',{type:'button',class:'btn block',onclick:()=>copyTransfer(b,msg)},'Copiar mis datos');
+  return h('div',{class:'acard',style:'margin-bottom:12px'},
+    h('div',{class:'ahd'},h('span',{class:'sic big',style:'background:#F59E0B'},sic('download')),h('div',null,h('b',null,'Antes de instalar: guarda tus datos'),h('small',null,'La app instalada guarda los datos aparte del navegador y empezaría vacía. Copia tus datos ahora y recupéralos al abrirla (pasa en iPhone; en Android normalmente se mantienen).'))),
+    b,msg,
+    cloudOn()&&!cloudIn()?h('button',{type:'button',class:'btn ghost block',onclick:()=>openCloudAuth('up')},'Mejor: crear cuenta (se recuperan solos)'):null)}
+function openRecover(back){
+  const msg=h('div',{class:'msg',role:'status'});
+  const ta=h('textarea',{placeholder:'Pega aquí el texto que copiaste',style:'width:100%;min-height:90px'});
+  const apply=(txt)=>{if(!txt||!txt.trim()){msg.className='msg err';msg.textContent='No hay nada que pegar. Copia tus datos primero en el navegador.';return}
+    if(applyImport(txt,msg)){if(!(brandRaw()||{}).done)setBrand({done:true});_sp=null;applyBrand();closeSheet();render();toast('Datos recuperados ✓')}};
+  openSheet(shd('Recuperar mis datos',back,'Atrás'),h('div',{class:'sc'},
+    h('div',{class:'sgf'},'En el navegador donde ya usabas la app: Ajustes → Instalar → «Copiar mis datos». Después, aquí:'),
+    h('button',{class:'btn block',style:'margin-top:10px',onclick:async()=>{try{apply(await navigator.clipboard.readText())}catch(e){msg.className='msg err';msg.textContent='No se pudo leer el portapapeles. Pega el texto aquí abajo.'}}},'Pegar los datos copiados'),
+    gt('O pégalos a mano'),ta,
+    h('button',{class:'btn ghost block',style:'margin-top:10px',onclick:()=>apply(ta.value)},'Recuperar con este texto'),msg,
+    cloudOn()?h('button',{class:'btn ghost block',style:'margin-top:14px',onclick:()=>{closeSheet();openCloudAuth('in')}},'Prefiero entrar con mi cuenta'):null))}
 function sInstall(back){
   const go=h('button',{id:'instGo',class:'btn block',hidden:!DEFER,style:'margin-bottom:6px',onclick:async()=>{if(!DEFER)return;DEFER.prompt();try{await DEFER.userChoice}catch(e){}DEFER=null;go.hidden=true}},'Instalar ahora');
   const ios=h('div',null,gt('iPhone y iPad (Safari)'),h('div',{class:'sgrp'},instSteps('ios')));
   const and=h('div',null,gt('Android (Chrome)'),h('div',{class:'sgrp'},instSteps('and')));
   openSheet(shd('Instalar la app',back,'Ajustes'),h('div',{class:'sc'},
-    isStand()?h('div',{class:'okcard'},'✓ Esta app ya está instalada en este dispositivo.'):null,
+    isStand()?h('div',{class:'okcard'},'✓ Esta app ya está instalada en este dispositivo.'):(localEmpty()?null:transferCard()),
     go,...(IS_AND?[and,ios]:[ios,and]),
     h('div',{class:'sgf'},'En ordenador (Chrome o Edge): pulsa el icono de instalar que sale en la barra de direcciones.')))}
 function instBoot(){
@@ -1909,7 +1931,7 @@ function openMenu(){RET=null;
       rmsg)
       ))})),
     lmsg,
-    h('div',{class:'sgf',style:'text-align:center;margin-top:18px'},'IG Tennis · versión 39')
+    h('div',{class:'sgf',style:'text-align:center;margin-top:18px'},'IG Tennis · versión 40')
   );
 }
 
