@@ -1,12 +1,20 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>IG Tennis Academy</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="IG Tennis">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#2C4931">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="Alumnos, cuotas, recibos y recordatorios por WhatsApp para tu academia. Gratis, en iPhone, Android y tablet.">
+<meta property="og:title" content="IG Tennis · cobros de tu academia">
+<meta property="og:description" content="Alumnos, cuotas, recibos y recordatorios por WhatsApp. Gratis, en iPhone y Android.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://iggollo1210.github.io/Tennis-Academy/">
+<meta property="og:image" content="https://iggollo1210.github.io/Tennis-Academy/icon-512.png">
+<meta name="twitter:card" content="summary">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
@@ -391,6 +399,70 @@ header{padding:14px 16px 14px;margin-bottom:12px}
 .cx,.qx{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'><path d='M5 5l14 14M19 5L5 19'/></svg>")!important}
 @media (prefers-color-scheme:dark){.cx,.qx{background-color:rgba(235,235,245,.3)!important}}
 :root[data-theme=dark] .cx,:root[data-theme=dark] .qx{background-color:rgba(235,235,245,.3)!important}
+/* ===== v36: todos los dispositivos ===== */
+.instbar{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;margin:0 0 12px;border-radius:20px;background:var(--glass);border:1px solid var(--line);box-shadow:inset 0 1px 0 var(--hi),0 6px 16px var(--gsh)}
+.instbar .sic{flex:none}.instbar .stx{flex:1}.instbar .stx b{font-size:15px}
+.instbar .ib{flex:none;min-height:36px;padding:0 14px;border-radius:99px;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:14px}
+.instbar .ix{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
+.instbar .ix svg{width:14px;height:14px}
+.steps{counter-reset:s;list-style:none;margin:0;padding:0}
+.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;padding:12px 14px;font-size:15px;line-height:1.4}
+.steps li+li{border-top:1px solid var(--line)}
+.steps li::before{content:counter(s);flex:none;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:13px;display:grid;place-items:center;margin-top:1px}
+.okcard{display:flex;gap:12px;align-items:center;padding:14px;border-radius:18px;background:var(--paid-bg);color:var(--paid);font-weight:600}
+@keyframes pop{from{transform:scale(.97) translateY(8px);opacity:0}}
+/* tablet y ordenador */
+@media (min-width:700px){
+ :root{--wrapw:880px}
+ .wrap{max-width:var(--wrapw)}
+ .list{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+ .list>:not(.row):not(.bwrap):not(.scard):not(.kpis){grid-column:1/-1}
+ .list>.kpis{grid-column:1/-1}
+ .list>.kpis:not(.two){grid-template-columns:repeat(4,1fr)}
+ .tabs{max-width:620px}
+ .fab{right:max(16px,calc((100vw - var(--wrapw))/2 + 2px))}
+ .scrim{align-items:center;padding:24px}
+ .sheet{max-width:580px;max-height:88vh;border-radius:30px;padding-top:24px;animation:pop .22s ease}
+ .sheet::before{display:none}
+ .sum{gap:14px 24px}
+ .search{max-width:none}
+}
+@media (min-width:1100px){
+ :root{--wrapw:1140px}
+ .list{grid-template-columns:1fr 1fr 1fr}
+}
+@media (min-width:700px){.list:has(.scard){grid-template-columns:1fr 1fr!important;align-items:stretch}.list:has(.scard)>.scard{margin-bottom:0}}
+@media (min-width:700px) and (hover:hover){
+ .row:hover,.bono:hover{transform:translateY(-1px)}
+ .row,.bono{transition:transform .15s ease}
+}
+/* móvil en horizontal */
+@media (max-height:520px) and (orientation:landscape){
+ header{position:static;margin-top:4px;padding:8px 14px;display:flex;align-items:center;gap:16px}
+ .brand{display:contents}
+ .brand h1{order:1;flex:1}
+ .months{order:2;flex:1.2;margin:0;padding:0;border:0}
+ #menuBtn{order:3}
+ .brand h1 .logo{width:34px;height:34px}
+ .months{margin-top:6px;padding-top:6px}
+ .months .lbl b{font-size:19px}
+ .months .iconbtn{width:34px;height:34px}
+ .sum .v{font-size:22px}
+ .tabs{bottom:calc(6px + env(safe-area-inset-bottom,0px));padding:4px}
+ .tabs .tab{min-height:40px;flex-direction:row;gap:6px;font-size:11.5px}
+ .tabs .tab::before{width:18px;height:18px}
+ .list{padding-bottom:100px}
+ .fab{height:48px;bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+ .fab.round{width:48px}
+ .sheet{max-height:94vh;padding-top:14px}
+ .scrim{padding:8px}
+}
+/* pantallas muy estrechas */
+@media (max-width:359px){.tabs .tab{font-size:10px}.brand h1{font-size:17px}.sum .v{font-size:22px}}
+
+/* navegación estilo iPhone */
+.sheet{overflow-x:hidden}
+.pg{will-change:transform}
 </style>
 
 <div class="wrap">
@@ -835,7 +907,7 @@ function renderStats(){
     list.append(scard('Ingresos por mes',h('div',{class:'cols'},...last.map(x=>h('div',{class:'col'},h('div',{class:'cv'},x.t?Math.round(x.t):''),h('div',{class:'cb',style:'height:'+Math.max(x.t?4:0,x.t/mx*100)+'px'},h('i',{style:'height:'+Math.max(0,x.t?x.p/x.t*100:0)+'%'})),h('div',{class:'cm'},MESES[+x.m.slice(5)-1].slice(0,3))))),h('p',{class:'snote'},'Verde: cobrado. Claro: pendiente.')))}
   if(refs.length)list.append(scard('Devoluciones',h('p',{class:'snote'},'Total devuelto: '+eur.format(refTot)+'. Ya está descontado del cobrado.'),...refs.slice().sort((a,b)=>b.m.localeCompare(a.m)).slice(0,8).map(r=>h('div',{class:'sl',style:'padding:6px 0'},h('span',null,r.name+' · '+label(r.m)+(r.why?' · '+r.why:'')),h('b',null,'−'+eur.format(r.amt))))));
   const fe=Object.entries(fees).map(([f,n])=>({l:eur.format(+f)+' al mes',v:n})).sort((a,b)=>b.v-a.v).slice(0,5);
-  if(fe.length)list.append(scard('Cuotas más habituales',bars(fe,x=>x+' cuotas')));
+  if(fe.length)list.append(scard('Cuotas más habituales',bars(fe,x=>x+(x===1?' cuota':' cuotas'))));
   const top=Object.values(byStu).filter(o=>o.paid>0).sort((a,b)=>b.paid-a.paid).slice(0,5).map(o=>({l:o.name,v:r2(o.paid)}));
   if(top.length)list.append(scard('Alumnos que más han pagado',bars(top,x=>eur.format(x))));
   // bonos
@@ -963,9 +1035,20 @@ function addClears(root){
     b.addEventListener('pointerdown',e=>e.preventDefault());
     b.addEventListener('click',()=>{el.value='';el.dispatchEvent(new Event('input',{bubbles:true}));b.hidden=true;el.focus()});
     el.addEventListener('input',()=>{b.hidden=!el.value});w.append(b)})}
-function openSheet(...kids){const s=$('#sheet');s.replaceChildren(...kids.filter(Boolean));addClears(s);$('#scrim').hidden=false;s.scrollTop=0}
+let hflag=false,hskip=false,NAVBACK=null,_nbp=null,_navDir=null,_sig='';
+function navBackFn(){return NAVBACK||(RET?()=>closeSheet(true):null)}
+function openSheet(...kids){const s=$('#sheet');
+  const pg=h('div',{class:'pg'},...kids.filter(Boolean));
+  const was=!$('#scrim').hidden,hd=pg.querySelector('h2'),sg=hd?hd.textContent:'';
+  const dir=_navDir;_navDir=null;NAVBACK=_nbp;_nbp=null;
+  s.replaceChildren(pg);addClears(s);
+  if(!hflag){try{history.pushState({ig:1},'')}catch(e){}hflag=true}
+  $('#scrim').hidden=false;s.scrollTop=0;
+  if(was&&sg!==_sig&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&pg.animate)pg.animate(dir==='pop'?[{transform:'translateX(-28%)',opacity:.35},{transform:'none',opacity:1}]:[{transform:'translateX(100%)'},{transform:'none'}],{duration:dir==='pop'?300:340,easing:'cubic-bezier(.22,.9,.28,1)'});
+  _sig=sg}
 let RET=null;
-function closeSheet(back){const r=back===true?RET:null;RET=null;$('#scrim').hidden=true;$('#sheet').replaceChildren();if(r)r()}
+function closeSheet(back){const r=back===true?RET:null;RET=null;if(r){_navDir='pop';r();return}$('#scrim').hidden=true;$('#sheet').replaceChildren();NAVBACK=null;_nbp=null;_sig='';if(hflag){hflag=false;hskip=true;try{history.back()}catch(e){hskip=false}}}
+addEventListener('popstate',()=>{if(hskip){hskip=false;return}if(!hflag)return;const f=navBackFn();if(f){_navDir='pop';try{history.pushState({ig:1},'')}catch(e){}f();return}hflag=false;$('#scrim').hidden=true;$('#sheet').replaceChildren();NAVBACK=null;_sig=''});
 function sh(t,fn){const b=h('button',{type:'button',class:'xclose',onclick:fn||(()=>closeSheet(true)),'aria-label':'Cerrar'});b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>';return h('div',{class:'shead'},h('h2',null,t),b)}
 function field(id,lab,attrs){return h('div',{class:'fld'},h('label',{for:id},lab),h('input',Object.assign({id},attrs)))}
 
@@ -1536,12 +1619,12 @@ document.addEventListener('visibilitychange',()=>{
   if(document.hidden){hiddenAt=Date.now()}
   else if(lockOn()&&hiddenAt&&Date.now()-hiddenAt>60000){showLock(true)}});
 /* ===== Ajustes: componentes y pantallas ===== */
-const SIC_P={plus:'<path d="M12 5v14M5 12h14"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',cloud:'<path d="M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9.5 4.5 4.5 0 0 1 17.5 18z"/>',school:'<path d="M3 10l9-5 9 5-9 5z"/><path d="M7 12.5V17c2 2 8 2 10 0v-4.5"/>',ball:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/>',phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',brush:'<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2s0-2 1.5-2h2a3 3 0 0 0 3-3c0-5-4-11-8-11z"/><circle cx="8" cy="11" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="10" r="1"/>',doc:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',refund:'<path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/>',alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',tag:'<path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8.5" r="1"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',save:'<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>',reset:'<path d="M4 12a8 8 0 1 1 3 6.2"/><path d="M4 20v-4h4"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',msg:'<path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/>'};
+const SIC_P={share:'<path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',download:'<path d="M12 3v12M8 11l4 4 4-4"/><path d="M5 20h14"/>',plus:'<path d="M12 5v14M5 12h14"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',cloud:'<path d="M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9.5 4.5 4.5 0 0 1 17.5 18z"/>',school:'<path d="M3 10l9-5 9 5-9 5z"/><path d="M7 12.5V17c2 2 8 2 10 0v-4.5"/>',ball:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/>',phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',brush:'<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2s0-2 1.5-2h2a3 3 0 0 0 3-3c0-5-4-11-8-11z"/><circle cx="8" cy="11" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="10" r="1"/>',doc:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',refund:'<path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/>',alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',tag:'<path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8.5" r="1"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',save:'<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>',reset:'<path d="M4 12a8 8 0 1 1 3 6.2"/><path d="M4 20v-4h4"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',msg:'<path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/>'};
 function sic(n){const t=document.createElement('span');t.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(SIC_P[n]||'')+'</svg>';return t.firstChild}
 function gt(t){return h('div',{class:'sgt'},t)}
 function grp(...r){return h('div',{class:'sgrp'},...r)}
 function gf(t){return h('div',{class:'sgf'},t)}
-function shd(title,back,lbl){return h('div',{class:'sheethd'},back?h('button',{type:'button',class:'sback',onclick:back},'‹ '+(lbl||'Atrás')):null,sh(title))}
+function shd(title,back,lbl){_nbp=back||null;return h('div',{class:'sheethd'},back?h('button',{type:'button',class:'sback',onclick:()=>{_navDir='pop';back()}},'‹ '+(lbl||'Atrás')):null,sh(title))}
 function srow(o){
   const body=[h('span',{class:'sic',style:'background:'+o.col},sic(o.ic)),h('span',{class:'stx'},h('b',null,o.t),o.s?h('small',null,o.s):null),(o.v!==undefined&&o.v!==''&&o.v!==null)?h('span',{class:'sv'},o.v):null,o.tog||(o.go?h('span',{class:'chev'},'›'):null)];
   if(o.go)return h('button',{class:'srow'+(o.danger?' dng':''),type:'button',onclick:o.go},...body);
@@ -1633,6 +1716,41 @@ function sMensajes(back){const me=()=>sMensajes(back);
     return h('div',{class:'mblk'},gt(t),h('div',{class:'hint'},d),ta,h('div',{class:'hint',style:'margin:8px 0 4px'},'Toca para insertar:'),chips,h('div',{class:'hint',style:'margin:10px 0 4px'},'Así se verá:'),pv,h('div',{class:'acts2',style:'margin-top:10px'},h('button',{type:'button',class:'btn',onclick:save},'Guardar'),h('button',{type:'button',class:'btn ghost',onclick:reset},'Restablecer')),msg)});
   openSheet(shd('Mensajes de WhatsApp',back,'Personalizar'),...blocks)}
 
+
+const APPURL=(()=>{try{if(location.protocol==='https:'&&!/^(localhost|127\.)/.test(location.hostname))return new URL('./',location.href).href}catch(e){}return 'https://iggollo1210.github.io/Tennis-Academy/'})();
+const IS_IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),IS_AND=/Android/i.test(navigator.userAgent);
+function isStand(){try{return matchMedia('(display-mode:standalone)').matches||navigator.standalone===true}catch(e){return false}}
+let DEFER=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFER=e;const b=document.getElementById('instGo');if(b)b.hidden=false});
+addEventListener('appinstalled',()=>{DEFER=null;try{localStorage.setItem('ig-inst','1')}catch(e){}const b=document.getElementById('instBar');if(b)b.remove()});
+const SHARE_TXT=()=>'Te recomiendo IG Tennis, la app que uso para llevar los cobros de mi academia: alumnos, cuotas, recibos y recordatorios por WhatsApp. Es gratis y funciona en iPhone y Android. Ábrela aquí y añádela a tu pantalla de inicio:\n'+APPURL;
+function sShare(back){
+  const txt=SHARE_TXT();
+  const copy=h('button',{class:'btn ghost',onclick:async()=>{try{await navigator.clipboard.writeText(txt);copy.textContent='Copiado ✓'}catch(e){copy.textContent='No se pudo copiar'}}},'Copiar texto');
+  const more=navigator.share?h('button',{class:'btn ghost',onclick:()=>{navigator.share({title:'IG Tennis',text:txt.split('\n')[0],url:APPURL}).catch(()=>{})}},'Más opciones…'):null;
+  openSheet(shd('Compartir la app',back,'Ajustes'),h('div',{class:'sc'},
+    h('div',{class:'acard'},h('div',{class:'ahd'},h('span',{class:'sic big',style:'background:#22C55E'},sic('chat')),h('div',null,h('b',null,'Envíala por WhatsApp'),h('small',null,'No hay que descargar nada de ninguna tienda: se abre desde el enlace y se añade a la pantalla de inicio. Funciona en iPhone, Android y tablet.'))),
+      h('div',{class:'mpv'},txt),
+      h('button',{class:'btn block',onclick:()=>waOpen('',txt)},'Enviar por WhatsApp'),
+      more?h('div',{class:'acts2'},copy,more):copy),
+    gt('Importante'),
+    h('div',{class:'sgf'},'Cada persona que la abre empieza con su propia academia vacía y sus datos se guardan solo en su móvil (o en su cuenta, si la crea). Tú no ves sus datos ni ellos los tuyos.'),
+    h('div',{class:'sgf'},'Si la abren desde WhatsApp, que usen «Abrir en Safari» (iPhone) o «Abrir en Chrome» (Android) para poder instalarla.')))}
+function instSteps(k){const L=k==='ios'?['Abre el enlace en Safari. Si te llegó por WhatsApp, pulsa el icono de la brújula «Abrir en Safari».','Toca el botón Compartir (el cuadrado con una flecha hacia arriba).','Baja y elige «Añadir a pantalla de inicio».','Pulsa «Añadir». Ya tienes el icono como una app más.']:['Abre el enlace en Chrome. Si te llegó por WhatsApp, toca ⋮ y «Abrir en Chrome».','Pulsa ⋮ (menú de arriba a la derecha).','Elige «Instalar aplicación» o «Añadir a pantalla de inicio».','Confirma. Ya tienes el icono como una app más.'];return h('ol',{class:'steps'},...L.map(t=>h('li',null,t)))}
+function sInstall(back){
+  const go=h('button',{id:'instGo',class:'btn block',hidden:!DEFER,style:'margin-bottom:6px',onclick:async()=>{if(!DEFER)return;DEFER.prompt();try{await DEFER.userChoice}catch(e){}DEFER=null;go.hidden=true}},'Instalar ahora');
+  const ios=h('div',null,gt('iPhone y iPad (Safari)'),h('div',{class:'sgrp'},instSteps('ios')));
+  const and=h('div',null,gt('Android (Chrome)'),h('div',{class:'sgrp'},instSteps('and')));
+  openSheet(shd('Instalar la app',back,'Ajustes'),h('div',{class:'sc'},
+    isStand()?h('div',{class:'okcard'},'✓ Esta app ya está instalada en este dispositivo.'):null,
+    go,...(IS_AND?[and,ios]:[ios,and]),
+    h('div',{class:'sgf'},'En ordenador (Chrome o Edge): pulsa el icono de instalar que sale en la barra de direcciones.')))}
+function instBoot(){
+  try{if(!(IS_IOS||IS_AND)||isStand()||localStorage.getItem('ig-inst')==='1')return}catch(e){return}
+  const x=h('button',{class:'ix','aria-label':'Ocultar'});x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  const bar=h('div',{id:'instBar',class:'instbar'},h('span',{class:'sic',style:'background:#0EA5E9'},sic('download')),h('div',{class:'stx'},h('b',null,'Instala la app'),h('small',null,'Ábrela a pantalla completa, como una app')),h('button',{class:'ib',onclick:()=>{if(DEFER){DEFER.prompt();DEFER=null}else sInstall(null)}},'Instalar'),x);
+  x.onclick=()=>{try{localStorage.setItem('ig-inst','1')}catch(e){}bar.remove()};
+  $('#sum').before(bar)}
 function openMenu(){RET=null;
   const lmsg=h('div',{class:'msg',role:'status'});
   const bmsg=h('div',{class:'msg',role:'status'});
@@ -1734,6 +1852,8 @@ function openMenu(){RET=null;
       srow({ic:'chat',col:'#22C55E',t:'Recibo por WhatsApp al cobrar',s:'Al marcar «pagado» se abre el chat con el recibo',tog:waIn})),
     gt('Equipo'),
     grp(srow({ic:'clock',col:'#14B8A6',t:'Horas de entrenadores',s:'Entrenadores, tarifas y reglas',go:horasGo})),
+    gt('Compartir'),
+    grp(srow({ic:'share',col:'#22C55E',t:'Compartir la app',s:'Envíala por WhatsApp a otros entrenadores',go:()=>sShare(home)}),srow({ic:'download',col:'#0EA5E9',t:'Instalar en este dispositivo',s:isStand()?'Ya instalada ✓':'Añadir a la pantalla de inicio',go:()=>sInstall(home)})),
     gt('Seguridad y datos'),
     grp(
       srow({ic:'lock',col:'#64748B',t:'Bloqueo con Face ID',s:'Si no reconoce la cara, pide el código del móvil',tog:lkIn}),
@@ -1779,7 +1899,7 @@ function openMenu(){RET=null;
       rmsg)
       ))})),
     lmsg,
-    h('div',{class:'sgf',style:'text-align:center;margin-top:18px'},'IG Tennis · versión 35')
+    h('div',{class:'sgf',style:'text-align:center;margin-top:18px'},'IG Tennis · versión 37')
   );
 }
 
@@ -1811,15 +1931,27 @@ const move=(y,ev)=>{if(!armed)return;dy=y-y0;
 const end=()=>{if(!armed)return;armed=false;scrim.style.background='';if(!drag)return;drag=false;
  const fast=dy/Math.max(1,Date.now()-t0)>0.6;
  if(dy>110||(fast&&dy>40)){sheet.style.transition='transform .2s ease-in';sheet.style.transform='translateY(110%)';setTimeout(()=>{sheet.style.transition='';sheet.style.transform='';closeSheet(true)},190)}else reset()};
-sheet.addEventListener('touchstart',e=>{if(e.touches.length===1)start(e.touches[0].clientY)},{passive:true});
-sheet.addEventListener('touchmove',e=>move(e.touches[0].clientY,e),{passive:false});
-sheet.addEventListener('touchend',end);sheet.addEventListener('touchcancel',end);
+let ex=null,ey0=0,edx=0,et0=0,eDrag=false;
+const pgEl=()=>sheet.firstElementChild;
+sheet.addEventListener('touchstart',e=>{const t=e.touches[0];
+  if(e.touches.length===1&&navBackFn()&&t.clientX-sheet.getBoundingClientRect().left<32){ex=t.clientX;ey0=t.clientY;edx=0;eDrag=false;et0=Date.now();return}
+  ex=null;if(e.touches.length===1&&innerWidth<700)start(t.clientY)},{passive:true});
+sheet.addEventListener('touchmove',e=>{const t=e.touches[0];
+  if(ex!==null){const dx=t.clientX-ex,dy=t.clientY-ey0;
+    if(!eDrag){if(dx>8&&dx>Math.abs(dy)*1.2){eDrag=true;const p=pgEl();if(p)p.style.transition='none'}else{if(Math.abs(dy)>10)ex=null;return}}
+    if(e.cancelable)e.preventDefault();edx=Math.max(0,dx);const p=pgEl();if(p)p.style.transform='translateX('+edx+'px)';return}
+  move(t.clientY,e)},{passive:false});
+const eEnd=()=>{if(ex===null)return false;const was=eDrag;ex=null;eDrag=false;if(!was)return true;const p=pgEl(),fast=edx/Math.max(1,Date.now()-et0)>0.5;
+  if(edx>90||(fast&&edx>40)){const f=navBackFn();if(p){p.style.transition='transform .2s ease-out';p.style.transform='translateX(105%)'}setTimeout(()=>{_navDir='pop';if(f)f()},190)}
+  else if(p){p.style.transition='transform .2s ease';p.style.transform='';setTimeout(()=>{p.style.transition=''},220)}
+  return true};
+sheet.addEventListener('touchend',()=>{if(!eEnd())end()});sheet.addEventListener('touchcancel',()=>{if(!eEnd())end()});
 sheet.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.target.closest('.shead,.sheethd')&&!e.target.closest('button')){start(e.clientY);const mv=ev=>move(ev.clientY),up=()=>{end();removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};addEventListener('pointermove',mv);addEventListener('pointerup',up)}});
 })();
 
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#scrim').hidden)closeSheet(true)});
 
-load();render();if(!cloudLanding())brandBoot();cloudBoot();if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__rl){window.__rl=1;location.reload()}})}
+load();render();if(!cloudLanding())brandBoot();instBoot();cloudBoot();if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__rl){window.__rl=1;location.reload()}})}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 })();
 </script>
