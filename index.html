@@ -256,7 +256,9 @@ input[type=search],input[type=text],input[type=tel],input[type=number],textarea{
 .scrim{background:rgba(0,0,0,.3);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 .sheet{background:var(--glass-strong);border:1px solid var(--line);border-radius:34px;width:calc(100% - 16px);margin:0 8px calc(8px + env(safe-area-inset-bottom,0px));backdrop-filter:blur(34px) saturate(190%);-webkit-backdrop-filter:blur(34px) saturate(190%);box-shadow:inset 0 1.5px 0 var(--hi),0 20px 50px rgba(0,0,0,.3)}
 .toast{bottom:calc(168px + env(safe-area-inset-bottom,0px));background:var(--glass-strong);color:var(--fg);border:1px solid var(--line);border-radius:20px;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:inset 0 1px 0 var(--hi),0 10px 28px var(--gsh)}
-#horasFrame{border-radius:24px;background:var(--bg)}
+#horasFrame{border-radius:0;background:transparent}
+html.inHoras body{padding-bottom:0}
+#horasFrame.full{position:fixed;inset:0;width:100%;height:100%!important;margin:0;z-index:60}
 /* sin transparencias, si el teléfono lo pide o no hay desenfoque */
 @media (prefers-reduced-transparency:reduce){:root{--glass:rgba(246,250,246,.96);--glass-strong:rgba(246,250,246,.99);--surface:#fff;--glass2:#fff}}
 @media (prefers-reduced-transparency:reduce) and (prefers-color-scheme:dark){:root:not([data-theme="light"]){--glass:#12241a;--glass-strong:#12241a;--surface:#15211B;--glass2:#1c3025}}
@@ -494,7 +496,7 @@ header{padding:14px 16px 14px;margin-bottom:12px}
   </div>
 
   <div class="list" id="list"></div>
-  <iframe id="horasFrame" title="Horas de entrenadores" hidden></iframe>
+  <iframe id="horasFrame" title="Horas de entrenadores" hidden></iframe><div id="horasSp" hidden></div>
 </div>
 
 <div class="tabs" role="tablist"><span id="spTabs" style="display:contents"></span><button class="tab" id="tabAll" role="tab">Alumnos</button><button class="tab" id="tabBonos" role="tab">Bonos</button><button class="tab" id="tabHoras" role="tab">Horas</button><button class="tab" id="tabStats" role="tab">Datos</button></div>
@@ -580,7 +582,7 @@ function render(){
   $('#tabHoras').setAttribute('aria-selected',String(isH));$('#tabStats').setAttribute('aria-selected',String(isS));
   $('.tools').hidden=isH||isS;$('#list').hidden=isH;$('#fab').hidden=isH||isS;
   if(isH){$('#months').hidden=true;$('#sum').hidden=true;showHoras();return}
-  $('#horasFrame').hidden=true;
+  $('#horasFrame').hidden=true;document.documentElement.classList.remove('inHoras');
   $('#tabAll').textContent='Alumnos';
   $('#sum').hidden=!isM;$('#chips').hidden=!isM;$('#months').hidden=isB||isS;$('#sportChips').hidden=!(view==='all'||(isM&&grp));
   $('#fabTxt').textContent=isM?'Añadir al mes':isB?'Nuevo bono':'Nuevo alumno';$('#fab').classList.toggle('round',isM);$('#fab').setAttribute('aria-label',isM?'Añadir al mes':isB?'Nuevo bono':'Nuevo alumno');
@@ -1899,7 +1901,7 @@ function openMenu(){RET=null;
       rmsg)
       ))})),
     lmsg,
-    h('div',{class:'sgf',style:'text-align:center;margin-top:18px'},'IG Tennis · versión 37')
+    h('div',{class:'sgf',style:'text-align:center;margin-top:18px'},'IG Tennis · versión 38')
   );
 }
 
@@ -1915,8 +1917,9 @@ $('#tabAll').onclick=()=>setView('all');
 $('#tabBonos').onclick=()=>setView('bonos');
 $('#tabStats').onclick=()=>setView('stats');
 $('#tabHoras').onclick=()=>setView('horas');
-function sizeHoras(){const f=$('#horasFrame');if(f.hidden)return;f.style.height=Math.max(320,window.innerHeight-f.getBoundingClientRect().top-100)+'px'}
-function showHoras(){const f=$('#horasFrame');if(!f.getAttribute('src'))f.src='horas/';f.hidden=false;sizeHoras()}
+function sizeHoras(){const f=$('#horasFrame');if(f.hidden)return;f.style.height=Math.max(320,window.innerHeight-f.getBoundingClientRect().top)+'px'}
+function showHoras(){const f=$('#horasFrame');if(!f.getAttribute('src'))f.src='horas/';f.hidden=false;document.documentElement.classList.add('inHoras');sizeHoras();try{f.contentWindow.syncTheme&&f.contentWindow.syncTheme()}catch(e){}}
+window.horasFull=on=>{const f=$('#horasFrame'),sp=$('#horasSp');if(on){sp.style.height=f.offsetHeight+'px';sp.hidden=false;f.classList.add('full')}else{f.classList.remove('full');sp.hidden=true;sizeHoras()}};
 window.addEventListener('resize',sizeHoras);
 $('#menuBtn').onclick=openMenu;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(autoBackup,600)});setTimeout(autoBackup,1800);
