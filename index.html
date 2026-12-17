@@ -280,6 +280,45 @@ input[type=email],input[type=password]{width:100%;font:16px var(--body);color:va
 .bsSp{display:flex;flex-wrap:wrap;gap:8px}.bsChip{min-height:38px;padding:0 14px;border-radius:99px;background:var(--glass);border:1.5px solid var(--line);font-weight:600;font-size:14px;color:var(--fg)}.bsChip.on{background:var(--lime);border-color:var(--lime);color:#16241A}
 .bsAdd{display:flex;gap:8px;margin-top:8px}.bsAdd input{flex:1;min-width:0}.bsIco{width:84px;height:84px;border-radius:19px;box-shadow:0 0 0 1px var(--line),0 6px 16px var(--gsh);flex:none}
 .seg.multi{flex-wrap:wrap}.seg.multi button{flex:1 0 auto}
+
+:root{--barbg:rgba(246,251,246,.93);--barbg2:rgba(246,251,246,.88)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--barbg:rgba(10,22,16,.94);--barbg2:rgba(10,22,16,.9)}}
+:root[data-theme="dark"]{--barbg:rgba(10,22,16,.94);--barbg2:rgba(10,22,16,.9)}
+.tabs{background:var(--barbg);backdrop-filter:blur(44px) saturate(180%);-webkit-backdrop-filter:blur(44px) saturate(180%)}
+header{background:var(--barbg2);backdrop-filter:blur(36px) saturate(180%);-webkit-backdrop-filter:blur(36px) saturate(180%)}
+body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(150px + env(safe-area-inset-bottom,0px));z-index:8;pointer-events:none;
+  background:linear-gradient(to top,var(--fade) 0,var(--fade) 38%,transparent 100%);-webkit-mask:linear-gradient(to top,#000 55%,transparent);mask:linear-gradient(to top,#000 55%,transparent)}
+:root{--fade:rgba(236,246,232,.97)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fade:rgba(6,16,11,.97)}}
+:root[data-theme="dark"]{--fade:rgba(6,16,11,.97)}
+.list{padding-bottom:150px}
+.cfm{position:fixed;inset:0;z-index:160;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--canvas),var(--bg)}
+.cfm .box{max-width:420px;text-align:center;display:flex;flex-direction:column;gap:14px}.cfm h1{font:700 26px var(--head);margin:0}.cfm .ok{font-size:54px}
+.sgt{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:22px 6px 8px}
+.sgrp{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:inset 0 1px 0 var(--hi)}
+.srow{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 14px;text-align:left;font:inherit;color:var(--fg);background:transparent;cursor:pointer}
+.sgrp>.srow+.srow{border-top:1px solid var(--line)}
+.srow:active{background:var(--line)}
+.sic{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff}.sic svg{width:20px;height:20px}
+.sic.big{width:48px;height:48px;border-radius:14px}.sic.big svg{width:27px;height:27px}
+.stx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.stx b{font-weight:600;font-size:15.5px}.stx small{font-size:12.5px;color:var(--muted);line-height:1.3}
+.sv{flex:none;font-size:13px;font-weight:700;min-width:24px;height:24px;padding:0 8px;border-radius:99px;display:inline-grid;place-items:center;background:var(--accent);color:var(--on-accent)}
+.chev{flex:none;color:var(--muted);font-size:24px;line-height:1;font-weight:300}
+.srow.dng .stx b{color:var(--danger)}
+.srow input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:51px;height:31px;border-radius:99px;background:var(--track);position:relative;transition:background .2s;margin:0;border:0}
+.srow input[type=checkbox]::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.3);transition:left .2s}
+.srow input[type=checkbox]:checked{background:#34C759}.srow input[type=checkbox]:checked::after{left:22px}
+.sgf{font-size:12.5px;color:var(--muted);margin:8px 8px 0;line-height:1.4}
+.sheethd{margin-bottom:4px}.sheethd h2{margin:0 0 4px}
+.sback{font-weight:600;font-size:15px;color:var(--accent);min-height:34px;padding:0 2px;margin:-6px 0 2px;display:block}
+.acard{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:14px;box-shadow:inset 0 1px 0 var(--hi)}
+.acard .ahd{display:flex;gap:12px;align-items:flex-start}.acard .ahd b{font:700 18px var(--head);display:block}.acard small{color:var(--muted);font-size:13px;display:block;margin-top:3px;line-height:1.35}
+.acts2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sc .acts{margin-top:10px}.sc h4{font:700 12px var(--head);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:20px 4px 6px}.sc .hint{margin:6px 4px 8px}
+.sw1.custom{display:inline-grid;place-items:center;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);position:relative;cursor:pointer}.sw1.custom .cpick{opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
+.mpv{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:14px;line-height:1.45;white-space:pre-wrap}
+.mblk textarea{width:100%}
+.seg{display:flex}
 </style>
 
 <div class="wrap">
@@ -513,7 +552,7 @@ function waOpen(phone,text){const p=waPhone(phone),q='text='+encodeURIComponent(
   const u='https://wa.me/'+p+'?'+q;const w=window.open(u,'_blank');if(!w)location.href=u}
 function first(n){return n.trim().split(/\s+/)[0]}
 function deporteTxt(s){return joinNames(spOf(s).map(k=>SPN(k).toLowerCase()))}
-function remindText(s){return 'Buenos días '+first(s.name)+' 👋, desde '+BN()+' te recordamos que la cuota de '+deporteTxt(s)+' de '+label(month).toLowerCase()+' ('+eur.format(feeFor(s.id,month))+') debe abonarse durante la primera semana del mes, del 1 al 7 📅. Quedamos a la espera de tu pago. ¡Gracias! '+EM()}
+function remindText(s){return fillTpl(msgTpl('remind'),{nombre:first(s.name),academia:BN(),deporte:deporteTxt(s),mes:label(month).toLowerCase(),importe:eur.format(feeFor(s.id,month)),emoji:EM()})}
 function receiptText(s){return 'Hola '+first(s.name)+', te envío el recibo de la cuota de '+deporteTxt(s)+' de '+label(month).toLowerCase()+' ('+eur.format(feeFor(s.id,month))+'). ¡Gracias! '+EM()}
 function receiptNo(s,m){const i=db.students.findIndex(x=>x.id===s.id)+1;return 'R-'+m.replace('-','')+'-'+String(i).padStart(3,'0')}
 function rctx(s,m,ids){
@@ -558,11 +597,11 @@ function reciboUrl(R){
   if(R.items.length>1){q.set('n',R.fam);R.items.forEach(i=>q.append('a',[i.name,i.c,i.amt].join('|')))}
   else{q.set('n',R.s.name);q.set('c',R.concept);q.set('i',String(R.total))}
   if(R.perLabel)q.set('pl',R.perLabel);
-  {const b=brand();if(b.custom){q.set('bn',b.name);q.set('bc',b.color.slice(1));q.set('bt',b.tpl)}}
+  {const b=brand();if(b.custom){q.set('bn',b.name);q.set('bc',b.color.slice(1));q.set('bt',b.tpl)}const li=infoLine(b);if(li)q.set('bi',li)}
   return PUB+'recibo.html?'+q.toString()}
 function reciboMsg(R){
   const m=R.m,quien=R.items.length>1?'de '+label(m).toLowerCase()+' de '+joinNames(R.items.map(i=>first(i.name)))+' (total '+eur.format(R.total)+')':R.whatMsg+' ('+eur.format(R.total)+')';
-  return 'Hola '+first(R.s.name)+', hemos recibido el pago '+quien+'. Aquí tienes tu recibo: '+reciboUrl(R)+' ¡Gracias! '+EM()+' '+BN()}
+  return fillTpl(msgTpl('receipt'),{nombre:first(R.s.name),pago:quien,enlace:reciboUrl(R),emoji:EM(),academia:BN()})}
 function autoRecibo(id,ids){
   if(!autoOn())return;const s=db.students.find(x=>x.id===id);if(!s)return;
   const R=rctx(s,month,ids);
@@ -662,7 +701,8 @@ function debtTotal(){return Math.round((debts().reduce((a,d)=>a+d.total,0)+bonoD
 function debtCount(){return debts().length+bonoDebts().length}
 function moroText(d){
   const ls=d.ms.map(m=>label(m).toLowerCase());
-  return 'Buenos días '+first(d.s.name)+' 👋, desde '+BN()+' te recordamos que '+(ls.length>1?'las cuotas de '+deporteTxt(d.s)+' de '+joinNames(ls)+' ('+eur.format(d.total)+' en total) siguen pendientes y deben abonarse':'la cuota de '+deporteTxt(d.s)+' de '+ls[0]+' ('+eur.format(d.total)+') sigue pendiente y debe abonarse')+' durante la primera semana del mes, del 1 al 7 📅. Quedamos a la espera de tu pago. ¡Gracias! '+EM()}
+  const deuda=ls.length>1?'las cuotas de '+deporteTxt(d.s)+' de '+joinNames(ls)+' ('+eur.format(d.total)+' en total) siguen pendientes y deben abonarse':'la cuota de '+deporteTxt(d.s)+' de '+ls[0]+' ('+eur.format(d.total)+') sigue pendiente y debe abonarse';
+  return fillTpl(msgTpl('moro'),{nombre:first(d.s.name),academia:BN(),deuda,emoji:EM()})}
 function openMorosos(){
   const D=debts(),B=bonoDebts();
   const box=h('div',null);
@@ -975,7 +1015,7 @@ function applyImport(text,msg){
   const clean=o.students.filter(s=>s&&typeof s.id==='string'&&typeof s.name==='string').map(s=>({id:s.id,name:s.name,phone:s.phone||'',sports:Array.isArray(s.sports)?s.sports.filter(x=>typeof x==='string'&&x.length<31):[],start:s.start||month,end:s.end||null,fam:typeof s.fam==='string'?s.fam:''}));
   db={v:2,students:clean,fees:o.fees||{},paid:o.paid||{},members:o.members||null,bonos:cleanBonos(o.bonos),refunds:cleanRefunds(o.refunds),lastBackup:db.lastBackup};
   migrate();save();
-  if(br&&typeof br==='object'){try{localStorage.setItem(BRKEY,JSON.stringify({name:String(br.name||'').slice(0,60),logo:(typeof br.logo==='string'&&br.logo.startsWith('data:image/')&&br.logo.length<260000)?br.logo:'',color:br.color,tpl:br.tpl,done:true,sports:cleanSports(br.sports)||undefined,ico:br.ico==='white'?'white':'color'}));applyBrand()}catch(e){}}
+  if(br&&typeof br==='object'){try{localStorage.setItem(BRKEY,JSON.stringify({name:String(br.name||'').slice(0,60),logo:(typeof br.logo==='string'&&br.logo.startsWith('data:image/')&&br.logo.length<260000)?br.logo:'',color:br.color,tpl:br.tpl,done:true,sports:cleanSports(br.sports)||undefined,ico:br.ico==='white'?'white':'color',mode:br.mode,flat:br.flat,glass:br.glass,info:br.info,msg:br.msg}));applyBrand()}catch(e){}}
   if(hr&&Array.isArray(hr.coaches)){try{localStorage.setItem(HKEY,JSON.stringify(hr));const f=$('#horasFrame');f.removeAttribute('src');f.removeAttribute('srcdoc')}catch(e){}}
   return true;
 }
@@ -986,17 +1026,24 @@ const SP_CAT=[['tenis','Tenis','tenis'],['padel','Pádel','padel'],['futbol','F�
 const SP_DEF=[{id:'tenis',n:'Tenis',ic:'tenis'},{id:'padel',n:'Pádel',ic:'padel'}],SP_MAX=12,SP_IC=['tenis','padel','ball','wave','flex','star'];
 function cleanSports(a){if(!Array.isArray(a))return null;const seen=new Set(),o=[];for(const x of a){if(!x||typeof x.id!=='string'||typeof x.n!=='string')continue;const id=x.id.slice(0,30),n=x.n.trim().slice(0,24);if(!id||!n||seen.has(id))continue;seen.add(id);o.push({id,n,ic:SP_IC.includes(x.ic)?x.ic:'star'});if(o.length>=SP_MAX)break}return o.length?o:null}
 function slug(n){return n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,24)||'dep'}
+function cleanInfo(i){i=i&&typeof i==='object'?i:{};const c=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';return {a:c(i.a,30),b:c(i.b,60),c:c(i.c,40)}}
+function infoLine(b){return [b.info.a,b.info.b,b.info.c].filter(Boolean).join(' · ')}
+const MSG_DEF={remind:'Buenos días {nombre} 👋, desde {academia} te recordamos que la cuota de {deporte} de {mes} ({importe}) debe abonarse durante la primera semana del mes, del 1 al 7 📅. Quedamos a la espera de tu pago. ¡Gracias! {emoji}',receipt:'Hola {nombre}, hemos recibido el pago {pago}. Aquí tienes tu recibo: {enlace} ¡Gracias! {emoji} {academia}',moro:'Buenos días {nombre} 👋, desde {academia} te recordamos que {deuda} durante la primera semana del mes, del 1 al 7 📅. Quedamos a la espera de tu pago. ¡Gracias! {emoji}'};
+function cleanMsg(m){m=m&&typeof m==='object'?m:{};const o={};for(const k of ['remind','receipt','moro'])o[k]=typeof m[k]==='string'&&m[k].trim()&&m[k]!==MSG_DEF[k]?m[k].slice(0,600):'';return o}
+function msgTpl(k){return brand().msg[k]||MSG_DEF[k]}
+function fillTpl(t,v){return t.replace(/\{(\w+)\}/g,(m,k)=>Object.prototype.hasOwnProperty.call(v,k)?v[k]:m)}
 let _sp=null,_spm=null;
 function SPS(){if(!_sp){_sp=brand().sports;_spm=new Map(_sp.map(s=>[s.id,s]))}return _sp}
 function spHas(k){SPS();return _spm.has(k)}
 function SPN(k){SPS();const s=_spm.get(k);return s?s.n:k}
 function EM(){return spHas('tenis')||spHas('padel')?'🎾':'🏅'}
-const BR_COLORS=['#2C4A33','#1D4E9E','#8E2A3A','#C2570C','#5B3A8C','#222B35'];
+const BR_COLORS=['#2C4A33','#1D4E9E','#0F766E','#5B3A8C','#B4235A','#8E2A3A','#C2570C','#222B35'];
+const BR_CNAME={'#2C4A33':'Verde','#1D4E9E':'Azul','#0F766E':'Turquesa','#5B3A8C':'Morado','#B4235A':'Rosa','#8E2A3A':'Rojo','#C2570C':'Naranja','#222B35':'Grafito'};
 const BR_TPLS=[['clasico','Clásico'],['minimal','Minimalista'],['moderno','Moderno'],['elegante','Elegante']];
 let DEF_LOGO_BANNER='',DEF_LOGO_SQ='';
 function brandRaw(){try{return JSON.parse(localStorage.getItem(BRKEY)||'null')}catch(e){return null}}
 function brand(){const b=brandRaw()||{};const name=String(b.name||'').trim().slice(0,60)||BR_DEF;
-  const o={name,logo:typeof b.logo==='string'?b.logo:'',color:/^#[0-9a-f]{6}$/i.test(b.color||'')?b.color:BR_COLORS[0],tpl:BR_TPLS.some(t=>t[0]===b.tpl)?b.tpl:'clasico',done:!!b.done,sports:cleanSports(b.sports)||SP_DEF,ico:b.ico==='white'?'white':'color'};
+  const o={name,logo:typeof b.logo==='string'?b.logo:'',color:/^#[0-9a-f]{6}$/i.test(b.color||'')?b.color:BR_COLORS[0],tpl:BR_TPLS.some(t=>t[0]===b.tpl)?b.tpl:'clasico',done:!!b.done,sports:cleanSports(b.sports)||SP_DEF,ico:b.ico==='white'?'white':'color',mode:b.mode==='light'||b.mode==='dark'?b.mode:'auto',flat:!!b.flat,glass:b.glass!==false,info:cleanInfo(b.info),msg:cleanMsg(b.msg)};
   o.def=!o.logo&&o.name===BR_DEF;o.custom=!o.def||o.tpl!=='clasico'||o.color!==BR_COLORS[0];return o}
 /* --- icono de la app */
 function appIconCanvas(b,S){const c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');const w=b.ico==='white';x.fillStyle=w?'#fff':b.color;x.fillRect(0,0,S,S);
@@ -1017,7 +1064,24 @@ function BN(){return brand().name}
 function setBrand(p){const b=Object.assign({},brandRaw()||{},p);try{localStorage.setItem(BRKEY,JSON.stringify(b))}catch(e){}applyBrand();try{cloudDirty()}catch(e){}}
 const _bimg=new Map();function bimg(src){let i=_bimg.get(src);if(!i){i=new Image();i.onload=()=>{try{_icoKey='';setAppIcon(brand())}catch(e){}};i.src=src;_bimg.set(src,i)}return i}
 function lockLogoSrc(){const b=brand();return b.logo||DEF_LOGO_BANNER}
-function applyBrand(){_sp=null;const b=brand();document.title=b.name;setAppIcon(b);
+function hexHsl(hx){const r=parseInt(hx.slice(1,3),16)/255,g=parseInt(hx.slice(3,5),16)/255,b=parseInt(hx.slice(5,7),16)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}return [Math.round(h),Math.round(s*100),Math.round(l*100)]}
+function applyTheme(b){const de=document.documentElement;if(b.mode==='auto')de.removeAttribute('data-theme');else de.setAttribute('data-theme',b.mode);
+  let st=document.getElementById('uTheme');const def=b.color===BR_COLORS[0];
+  if(def&&!b.flat&&b.glass){if(st)st.remove();return}
+  const [H,S0]=hexHsl(b.color),S=Math.max(14,Math.min(70,S0)),H2=(H+35)%360;let L='',D='';
+  if(!def){
+    L='--accent:hsl('+H+','+Math.min(S,60)+'%,24%);--lime:hsl('+H+','+Math.max(S,40)+'%,72%);--lime-x:hsl('+H+',60%,12%);--bg:hsl('+H+',40%,84%);--fg:hsl('+H+',45%,9%);--muted:hsl('+H+',18%,30%);--fade:hsla('+H+',45%,92%,.97);'+
+      (b.flat?'--canvas:linear-gradient(var(--bg),var(--bg));':'--canvas:radial-gradient(circle at 8% 2%,hsl('+H+',90%,90%) 0,transparent 42%),radial-gradient(circle at 105% 48%,hsl('+H2+',60%,62%) 0,transparent 48%),radial-gradient(circle at -10% 90%,#fff 0,transparent 40%),linear-gradient(165deg,hsl('+H+',55%,88%),hsl('+H+',42%,72%) 58%,hsl('+((H+15)%360)+',42%,55%));');
+    D='--accent:hsl('+H+',85%,66%);--on-accent:hsl('+H+',70%,10%);--lime:hsl('+H+',80%,64%);--lime-x:hsl('+H+',60%,10%);--bg:hsl('+H+',45%,5%);--muted:hsl('+H+',18%,78%);--fade:hsla('+H+',50%,4%,.97);--barbg:hsla('+H+',45%,6%,.94);--barbg2:hsla('+H+',45%,6%,.9);'+
+      (b.flat?'--canvas:linear-gradient(var(--bg),var(--bg));':'--canvas:radial-gradient(circle at 0% 8%,hsla('+H+',75%,38%,.38) 0,transparent 44%),radial-gradient(circle at 108% 62%,hsla('+H2+',80%,55%,.22) 0,transparent 46%),linear-gradient(170deg,hsl('+H+',50%,3%),hsl('+H+',45%,9%) 60%,hsl('+H+',50%,3%));');
+  }else if(b.flat){L='--canvas:linear-gradient(var(--bg),var(--bg));';D='--canvas:linear-gradient(var(--bg),var(--bg));'}
+  let G='',GL='',GD='';
+  if(!b.glass){GL='--glass:rgba(246,250,246,.96);--glass-strong:rgba(246,250,246,.99);--surface:#fff;--glass2:#fff;--barbg:rgba(250,252,250,.99);--barbg2:rgba(250,252,250,.99);';
+    GD=def?'--glass:#12241a;--glass-strong:#12241a;--surface:#15211B;--glass2:#1c3025;--barbg:#0d1a13;--barbg2:#0d1a13;':'--glass:hsl('+H+',35%,10%);--glass-strong:hsl('+H+',35%,10%);--surface:hsl('+H+',35%,12%);--glass2:hsl('+H+',30%,16%);--barbg:hsl('+H+',40%,7%);--barbg2:hsl('+H+',40%,7%);';
+    G='*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}'}
+  const css=':root{'+L+GL+'}\n@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){'+D+GD+'}}\n:root[data-theme="dark"]{'+D+GD+'}\n'+G;
+  if(!st){st=document.createElement('style');st.id='uTheme';document.head.append(st)}if(st.textContent!==css)st.textContent=css}
+function applyBrand(){_sp=null;const b=brand();document.title=b.name;applyTheme(b);setAppIcon(b);
   const t=$('#brandTitle');if(t)t.textContent=b.name;
   const lg=document.querySelector('.brand .logo');if(lg){if(b.logo||b.def)lg.src=b.logo||DEF_LOGO_SQ;else lg.src=initialsLogo(b)}
   const lt=$('#lockTitle');if(lt)lt.textContent=b.name;if(b.logo)bimg(b.logo)}
@@ -1051,7 +1115,8 @@ function rcTotal(x,R,g,o){
   x.save();x.translate(IR-175,by+125);x.rotate(-8*Math.PI/180);x.strokeStyle=o.stamp;x.fillStyle=o.stamp;x.lineWidth=8;
   if(o.round){x.beginPath();x.arc(0,0,78,0,7);x.stroke();x.beginPath();x.arc(0,0,66,0,7);x.lineWidth=3;x.stroke()}else{x.beginPath();x.roundRect?x.roundRect(-140,-45,280,90,18):x.rect(-140,-45,280,90);x.stroke()}
   x.font='800 '+(o.round?34:46)+'px '+o.F;sp('PAGADO',46,o.round?12:16,0,'c',o.round?3:5);x.restore()}
-function rcFoot(x,b,o,W,y){x.fillStyle=o.mu;x.font='400 25px '+o.F;x.textAlign='center';x.fillText('Gracias por confiar en '+b.name,W/2,y);x.textAlign='left'}
+function rcFoot(x,b,o,W,y){x.fillStyle=o.mu;x.font='400 25px '+o.F;x.textAlign='center';x.fillText('Gracias por confiar en '+b.name,W/2,y);
+  const li=b.info?infoLine(b):'';if(li){let px=22;x.font='400 '+px+'px '+o.F;while(x.measureText(li).width>W-420&&px>13){px--;x.font='400 '+px+'px '+o.F}x.fillText(li,W/2,y+36)}x.textAlign='left'}
 function receiptCanvas(R,bb){
   const b=bb||brand();b.def=!b.logo&&b.name===BR_DEF;
   const W=1240,H=1754,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
@@ -1296,6 +1361,20 @@ function cloudSection(){
       h('button',{class:'btn ghost block',onclick:()=>ask('Se cierra la sesión y se borran TODOS los datos de este móvil (siguen en la nube). Úsalo en un móvil que no es tuyo.','Sí, cerrar y borrar este móvil',()=>{try{[KEY,HKEY,CKEY,'ig-pre-cloud',BKEY].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()})},'Cerrar sesión y borrar este móvil'),
       h('button',{class:'btn ghost block',onclick:()=>ask('Se borran de la nube todos los datos de tu cuenta. Los de este móvil no se tocan.','Sí, borrar mis datos de la nube',async()=>{try{await crest('rpc/delete_my_data',{method:'POST',body:'{}'});setCcfg({ver:0,hash:'',dirty:false,synced:''});box.replaceChildren();msg.className='msg ok';msg.textContent='Datos de la nube borrados.'}catch(e){msg.className='msg err';msg.textContent=e.message}})},'Borrar mis datos de la nube'),
       box,msg)]}
+
+function cloudLanding(){
+  const hs=location.hash;if(!/access_token=|error_code=|error=/.test(hs)||!/type=signup|type=recovery|type=magiclink|error/.test(hs))return false;
+  const p=new URLSearchParams(hs.replace(/^#/,''));const err=p.get('error_code')||p.get('error');
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  let ok=false;
+  
+  const box=h('div',{class:'box'},
+    h('div',{class:'ok'},err?'⚠️':'✅'),
+    h('h1',null,err?'Enlace caducado o ya usado':'¡Correo confirmado!'),
+    h('p',{class:'hint'},err?'No pasa nada. Si ya confirmaste tu correo antes, entra con tu correo y contraseña en Ajustes → Cuenta y nube → Entrar. Si no, crea la cuenta de nuevo para recibir otro enlace.':'Tu cuenta ya está activa. Vuelve a la app de tu pantalla de inicio, abre Ajustes → Cuenta y nube → Entrar, y escribe tu correo y contraseña.'),
+    h('button',{class:'btn block',onclick:()=>{$('#cfm').remove();if(ok)cloudSync(true).catch(()=>{});render()}},ok?'Continuar aquí':'Entendido'));
+  document.body.append(h('div',{id:'cfm',class:'cfm',role:'dialog','aria-modal':'true'},box));return true}
+
 function cloudBoot(){
   if(!cloudOn())return;
   setTimeout(()=>cloudSync(false),2200);
@@ -1385,6 +1464,104 @@ let hiddenAt=0;
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){hiddenAt=Date.now()}
   else if(lockOn()&&hiddenAt&&Date.now()-hiddenAt>60000){showLock(true)}});
+/* ===== Ajustes: componentes y pantallas ===== */
+const SIC_P={user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',cloud:'<path d="M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9.5 4.5 4.5 0 0 1 17.5 18z"/>',school:'<path d="M3 10l9-5 9 5-9 5z"/><path d="M7 12.5V17c2 2 8 2 10 0v-4.5"/>',ball:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/>',phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',brush:'<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2s0-2 1.5-2h2a3 3 0 0 0 3-3c0-5-4-11-8-11z"/><circle cx="8" cy="11" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="10" r="1"/>',doc:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',refund:'<path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/>',alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',tag:'<path d="M3 12V4h8l9 9-8 8z"/><circle cx="7.5" cy="8.5" r="1"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',save:'<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>',reset:'<path d="M4 12a8 8 0 1 1 3 6.2"/><path d="M4 20v-4h4"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',msg:'<path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/>'};
+function sic(n){const t=document.createElement('span');t.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(SIC_P[n]||'')+'</svg>';return t.firstChild}
+function gt(t){return h('div',{class:'sgt'},t)}
+function grp(...r){return h('div',{class:'sgrp'},...r)}
+function gf(t){return h('div',{class:'sgf'},t)}
+function shd(title,back,lbl){return h('div',{class:'sheethd'},back?h('button',{type:'button',class:'sback',onclick:back},'‹ '+(lbl||'Atrás')):null,h('h2',null,title,h('button',{class:'iconbtn',onclick:closeSheet,'aria-label':'Cerrar'},'✕')))}
+function srow(o){
+  const body=[h('span',{class:'sic',style:'background:'+o.col},sic(o.ic)),h('span',{class:'stx'},h('b',null,o.t),o.s?h('small',null,o.s):null),(o.v!==undefined&&o.v!==''&&o.v!==null)?h('span',{class:'sv'},o.v):null,o.tog||(o.go?h('span',{class:'chev'},'›'):null)];
+  if(o.go)return h('button',{class:'srow'+(o.danger?' dng':''),type:'button',onclick:o.go},...body);
+  return h('label',{class:'srow'},...body)}
+function segc(opts,cur,on){return h('div',{class:'seg',style:'margin:0'},...opts.map(([k,t])=>h('button',{type:'button','aria-pressed':String(cur===k),onclick:()=>on(k)},t)))}
+const TPL_N={clasico:'Clásico',minimal:'Minimalista',moderno:'Moderno',elegante:'Elegante'};
+const MODE_N={auto:'Automático',light:'Claro',dark:'Oscuro'};
+function sPersonal(back){const b=brand(),me=()=>sPersonal(back),rbox=h('div',{class:'acts'});
+  const custMsg=Object.values(b.msg).some(Boolean);
+  openSheet(shd('Personalizar la app',back,'Ajustes'),
+    gt('Tu academia'),
+    grp(srow({ic:'school',col:b.color,t:'Nombre y logo',s:b.name,go:()=>sNombre(me)}),
+        srow({ic:'ball',col:'#F59E0B',t:'Deportes',s:b.sports.map(x=>x.n).join(', '),go:()=>sDeportes(me)}),
+        srow({ic:'phone',col:'#0EA5E9',t:'Icono de la app',s:'Para quien la añada a su pantalla de inicio',go:()=>sIcono(me)})),
+    gt('Aspecto'),
+    grp(srow({ic:'brush',col:b.color,t:'Colores y apariencia',s:'Color '+(BR_CNAME[b.color]||'propio').toLowerCase()+' · tema '+MODE_N[b.mode].toLowerCase(),go:()=>sApariencia(me)})),
+    gt('Recibos y mensajes'),
+    grp(srow({ic:'doc',col:'#6366F1',t:'Recibos',s:'Plantilla '+TPL_N[b.tpl].toLowerCase()+(infoLine(b)?' · con tus datos':''),go:()=>sRecibos(me)}),
+        srow({ic:'msg',col:'#22C55E',t:'Mensajes de WhatsApp',s:custMsg?'Con textos personalizados':'Textos por defecto',go:()=>sMensajes(me)})),
+    gt(' '),
+    grp(srow({ic:'reset',col:'#EF4444',danger:true,t:'Restablecer personalización',s:'Vuelve al aspecto y textos originales',go:()=>rbox.replaceChildren(h('div',{class:'warn'},'Se borran el nombre, logo, deportes, colores, recibos y mensajes que has personalizado. Tus alumnos y cobros no se tocan.'),h('button',{class:'btn danger block',onclick:()=>{try{localStorage.setItem(BRKEY,JSON.stringify({done:true}))}catch(e){}applyBrand();render();toast('Personalización restablecida');sPersonal(back)}},'Sí, restablecer'),h('button',{class:'btn ghost block',onclick:()=>rbox.replaceChildren()},'Cancelar'))})),
+    rbox)}
+function sNombre(back){const b=brand(),msg=h('div',{class:'msg',role:'status'}),me=()=>sNombre(back);
+  const nm=h('input',{type:'text',id:'bsName',maxlength:'60',autocomplete:'off',value:b.name});
+  nm.addEventListener('change',()=>{const v=nm.value.trim();if(!v){msg.className='msg err';msg.textContent='El nombre no puede estar vacío.';nm.value=brand().name;return}setBrand({name:v});render();msg.className='msg ok';msg.textContent='Guardado.'});
+  const file=h('input',{type:'file',accept:'image/*',hidden:true});
+  file.addEventListener('change',async()=>{const f=file.files[0];if(!f)return;try{const u=await readLogo(f);bimg(u);setBrand({logo:u});render();me()}catch(e){msg.className='msg err';msg.textContent=e.message}file.value=''});
+  const src=b.logo||(b.def?DEF_LOGO_SQ:initialsLogo(b));
+  openSheet(shd('Nombre y logo',back,'Personalizar'),
+    h('div',{class:'fld'},h('label',{for:'bsName'},'Nombre de la academia'),nm),
+    h('div',{class:'fld'},h('label',null,'Logo'),h('div',{class:'bsRow'},h('div',{class:'bsLogo'},h('img',{alt:'',src})),h('div',{class:'acts'},h('button',{type:'button',class:'btn ghost',onclick:()=>file.click()},'Elegir imagen'),h('button',{type:'button',class:'btn ghost',onclick:()=>{setBrand({logo:''});render();me()}},'Quitar logo'))),file,h('div',{class:'hint'},'Sin logo se usan las iniciales del nombre. Sale en la cabecera, en el bloqueo y en los recibos.')),
+    msg)}
+function sDeportes(back){const msg=h('div',{class:'msg',role:'status'}),box=h('div',{class:'acts'}),spBox=h('div',{class:'bsSp'}),spNew=h('input',{type:'text',maxlength:'24',placeholder:'Otro deporte…',autocomplete:'off'}),note=h('div',{class:'hint'});
+  const set=a=>{setBrand({sports:a});render();draw()};
+  function toggle(x){msg.textContent='';msg.className='msg';box.replaceChildren();const cur=brand().sports;
+    if(cur.some(y=>y.id===x.id)){
+      if(cur.length===1){msg.className='msg err';msg.textContent='Debe quedar al menos un deporte.';return}
+      const k=db.students.filter(s=>(s.sports||[]).includes(x.id)).length,go=()=>set(brand().sports.filter(y=>y.id!==x.id));
+      if(k)box.replaceChildren(h('div',{class:'warn'},'Hay '+k+(k===1?' alumno':' alumnos')+' con '+x.n+'. No se borra nada: dejarán de verse ahí (si era su único deporte pasan al primero de tu lista). Si lo vuelves a añadir, recuperan su sitio.'),h('button',{class:'btn danger block',onclick:()=>{box.replaceChildren();go()}},'Sí, quitar '+x.n),h('button',{class:'btn ghost block',onclick:()=>box.replaceChildren()},'Cancelar'));else go()}
+    else{if(cur.length>=SP_MAX){msg.className='msg err';msg.textContent='Máximo '+SP_MAX+' deportes.';return}set(cur.concat([x]))}}
+  function draw(){const cur=brand().sports,sel=new Set(cur.map(x=>x.id)),cat=SP_CAT.map(([id,n,ic])=>({id,n,ic})),cust=cur.filter(x=>!SP_CAT.some(c=>c[0]===x.id));
+    spBox.replaceChildren(...cat.concat(cust).map(x=>h('button',{type:'button',class:'bsChip'+(sel.has(x.id)?' on':''),'aria-pressed':String(sel.has(x.id)),onclick:()=>toggle(x)},x.n)));
+    const n=cur.length;note.textContent=n>2?n+' deportes: abajo se ve una sola pestaña «Deportes» y arriba un selector.':n+(n===1?' deporte: tiene su propia pestaña.':' deportes: cada uno con su pestaña (máximo 2 a la vez).')}
+  function add(){const n=spNew.value.trim().slice(0,24);if(!n)return;const id=slug(n),cur=brand().sports;
+    if(cur.some(x=>x.id===id||x.n.toLowerCase()===n.toLowerCase())){msg.className='msg err';msg.textContent='Ya tienes ese deporte.';return}
+    if(cur.length>=SP_MAX){msg.className='msg err';msg.textContent='Máximo '+SP_MAX+' deportes.';return}
+    msg.textContent='';msg.className='msg';spNew.value='';set(cur.concat([{id,n,ic:(SP_CAT.find(c=>c[0]===id)||[0,0,'star'])[2]}]))}
+  spNew.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();add()}});
+  openSheet(shd('Deportes',back,'Personalizar'),h('div',{class:'hint'},'Toca para añadir o quitar. Los cambios se aplican al momento.'),spBox,h('div',{class:'bsAdd'},spNew,h('button',{type:'button',class:'btn ghost',onclick:add},'Añadir')),note,box,msg);draw()}
+function sApariencia(back){const b=brand(),me=()=>sApariencia(back),isC=!BR_COLORS.includes(b.color);
+  const pick=h('input',{type:'color',value:b.color,'aria-label':'Elegir otro color',class:'cpick'});
+  pick.addEventListener('change',()=>{setBrand({color:pick.value});render();me()});
+  openSheet(shd('Colores y apariencia',back,'Personalizar'),
+    gt('Tema'),segc([['auto','Automático'],['light','Claro'],['dark','Oscuro']],b.mode,k=>{setBrand({mode:k});me()}),
+    gf('Automático sigue el modo claro u oscuro de tu móvil.'),
+    gt('Color de la app'),
+    h('div',{class:'bsSw'},...BR_COLORS.map(c=>h('button',{type:'button',class:'sw1'+(b.color===c?' on':''),style:'background:'+c,'aria-label':BR_CNAME[c],'aria-pressed':String(b.color===c),onclick:()=>{setBrand({color:c});render();me()}})),h('label',{class:'sw1 custom'+(isC?' on':''),style:isC?'background:'+b.color:''},pick)),
+    gf('Cambia los botones, fondos y pestañas de toda la app, y también el icono y los recibos. Con el último círculo eliges cualquier otro color.'),
+    gt('Fondo y estilo'),
+    segc([['grad','Degradado'],['flat','Liso']],b.flat?'flat':'grad',k=>{setBrand({flat:k==='flat'});me()}),
+    h('div',{style:'height:10px'}),
+    grp(srow({ic:'sun',col:'#8B5CF6',t:'Efecto cristal',s:'Transparencias y desenfoque. Desactívalo si tu móvil va lento',tog:h('input',{type:'checkbox',checked:b.glass,onchange:e=>{setBrand({glass:e.target.checked});me()}})})))}
+function sIcono(back){const b=brand(),me=()=>sIcono(back),cv=h('canvas',{width:120,height:120,class:'bsIco'});
+  const bb=Object.assign({},b,{def:!b.logo&&b.name===BR_DEF});try{const x=cv.getContext('2d');x.save();x.beginPath();x.roundRect?x.roundRect(0,0,120,120,27):x.rect(0,0,120,120);x.clip();x.drawImage(appIconCanvas(bb,120),0,0);x.restore()}catch(e){}
+  openSheet(shd('Icono de la app',back,'Personalizar'),
+    h('div',{class:'bsRow',style:'margin:6px 0 14px'},cv,h('div',{class:'acts',style:'flex:1;margin:0'},segc([['color','Fondo de color'],['white','Fondo blanco']],b.ico,k=>{setBrand({ico:k});me()}))),
+    h('div',{class:'hint'},'Usa tu logo (o las iniciales) y el color de la app. Es el icono que verá quien añada la app a su pantalla de inicio. Si ya la tenía añadida, que la borre del inicio y la vuelva a añadir para que cambie.'))}
+function sRecibos(back){const b=brand(),me=()=>sRecibos(back),grid=h('div',{class:'bsGrid'});
+  const R0={m:month,s:{name:'Alumno Ejemplo',phone:''},items:[{name:'Alumno Ejemplo',c:'tenis',amt:40}],total:40,no:'R-000-001',concept:'Cuota mensual de tenis',fam:'',perLabel:''};
+  grid.replaceChildren(...BR_TPLS.map(([id,nm])=>{const cv=h('canvas',{width:200,height:283});try{cv.getContext('2d').drawImage(receiptCanvas(R0,Object.assign({},b,{tpl:id,def:!b.logo&&b.name===BR_DEF})),0,0,200,283)}catch(e){}
+    return h('button',{type:'button',class:'bsT'+(b.tpl===id?' on':''),'aria-pressed':String(b.tpl===id),onclick:()=>{setBrand({tpl:id});me()}},cv,h('span',null,nm))}));
+  const fi=(id,lab,key,ph,mx)=>{const i=h('input',{type:'text',id,maxlength:String(mx),placeholder:ph,value:b.info[key],autocomplete:'off'});i.addEventListener('change',()=>{const cur=brand().info;setBrand({info:Object.assign({},cur,{[key]:i.value.trim()})})});return h('div',{class:'fld'},h('label',{for:id},lab),i)};
+  openSheet(shd('Recibos',back,'Personalizar'),
+    gt('Plantilla'),grid,gf('Se usa en el PDF y en el enlace que recibe el alumno. El color es el de la app.'),
+    gt('Tus datos en el recibo'),
+    fi('inA','NIF o CIF','a','Ej. 12345678A',30),fi('inB','Dirección','b','Ej. C/ Mayor 5, Madrid',60),fi('inC','Teléfono o web','c','Ej. 600 000 000',40),
+    gf('Salen en una línea al pie del recibo. Déjalos en blanco si no quieres mostrarlos.'))}
+function sMensajes(back){const me=()=>sMensajes(back);
+  const S={nombre:'Ana',academia:BN(),deporte:'tenis',mes:'diciembre 2026',importe:'40 €',emoji:EM(),pago:'de la cuota de tenis de diciembre 2026 (40 €)',enlace:'https://…/recibo',deuda:'la cuota de tenis de noviembre 2026 (40 €) sigue pendiente y debe abonarse'};
+  const defs=[['remind','Recordatorio de pago','Se envía desde la lista del mes para pedir la cuota.',['nombre','deporte','mes','importe','academia','emoji']],['receipt','Recibo al cobrar','Se envía al marcar «pagado». Debe llevar {enlace}.',['nombre','pago','enlace','academia','emoji']],['moro','Aviso a morosos','Se envía desde Morosos.',['nombre','deuda','academia','emoji']]];
+  const blocks=defs.map(([k,t,d,vars])=>{
+    const ta=h('textarea',{id:'tpl_'+k,maxlength:'600',rows:'5'});ta.value=msgTpl(k);const pv=h('div',{class:'mpv'}),msg=h('div',{class:'msg',role:'status'});
+    const upd=()=>{pv.textContent=fillTpl(ta.value,S)};ta.addEventListener('input',upd);upd();
+    const chips=h('div',{class:'bsSp'},...vars.map(v=>h('button',{type:'button',class:'bsChip',onclick:()=>{const a=ta.selectionStart??ta.value.length,z=ta.selectionEnd??a;ta.value=ta.value.slice(0,a)+'{'+v+'}'+ta.value.slice(z);ta.focus();ta.selectionStart=ta.selectionEnd=a+v.length+2;upd()}},'{'+v+'}')));
+    const save=()=>{const v=ta.value.trim();if(!v){msg.className='msg err';msg.textContent='El mensaje no puede quedar vacío.';return}
+      if(k==='receipt'&&!v.includes('{enlace}')){msg.className='msg err';msg.textContent='Incluye {enlace} para que el alumno reciba su recibo.';return}
+      setBrand({msg:Object.assign({},brand().msg,{[k]:v===MSG_DEF[k]?'':v})});msg.className='msg ok';msg.textContent='Guardado.'};
+    const reset=()=>{setBrand({msg:Object.assign({},brand().msg,{[k]:''})});me()};
+    return h('div',{class:'mblk'},gt(t),h('div',{class:'hint'},d),ta,h('div',{class:'hint',style:'margin:8px 0 4px'},'Toca para insertar:'),chips,h('div',{class:'hint',style:'margin:10px 0 4px'},'Así se verá:'),pv,h('div',{class:'acts2',style:'margin-top:10px'},h('button',{type:'button',class:'btn',onclick:save},'Guardar'),h('button',{type:'button',class:'btn ghost',onclick:reset},'Restablecer')),msg)});
+  openSheet(shd('Mensajes de WhatsApp',back,'Personalizar'),...blocks)}
+
 function openMenu(){
   const lmsg=h('div',{class:'msg',role:'status'});
   const bmsg=h('div',{class:'msg',role:'status'});
@@ -1443,14 +1620,8 @@ function openMenu(){
     try{const r=await uploadDrive();afterDrive();render();dmsg.className='msg ok';dmsg.textContent=r.confirmed?'Copia subida a tu Drive: '+r.name:'Copia enviada. Google no confirmó la recepción: comprueba la carpeta de Drive.';dstat.textContent='Google Drive conectado ✓ · Última copia en Drive: hoy'}
     catch(e){dmsg.className='msg err';dmsg.textContent=(e&&e.message&&!(e instanceof TypeError))?e.message:'No se pudo subir (¿sin conexión?). Inténtalo de nuevo.'}
     upBtn.disabled=false}},'Subir copia a Drive ahora');
-  openSheet(
-    h('div',{class:'sheethd'},h('h2',null,'Ajustes',h('button',{class:'iconbtn',onclick:closeSheet,'aria-label':'Cerrar'},'✕'))),
-    h('h3',null,'Recibos por WhatsApp'),
-    h('label',{class:'chk'},h('input',{type:'checkbox',id:'waAuto',checked:autoOn(),onchange:e=>{try{localStorage.setItem('wa-auto',e.target.checked?'1':'0')}catch(_){}}}),'Al marcar «pagado», abrir WhatsApp con el recibo'),
-    h('div',{class:'hint'},'Se abre el chat del alumno con el mensaje y el enlace al recibo; tú solo das a enviar. Si no tiene teléfono, no se abre nada.'),
-    h('hr'),
-    h('h3',null,'Seguridad'),
-    h('label',{class:'chk'},h('input',{type:'checkbox',id:'lkOn',checked:lockOn(),onchange:async e=>{
+  const home=()=>openMenu();
+  const lkIn=h('input',{type:'checkbox',id:'lkOn',checked:lockOn(),onchange:async e=>{
       const chk=e.target;lmsg.className='msg';lmsg.textContent='';
       try{
         if(chk.checked){
@@ -1458,39 +1629,44 @@ function openMenu(){
           await faceEnable();lmsg.className='msg ok';lmsg.textContent='Listo. Se pedirá Face ID al abrir la app y al volver a ella pasado un minuto.'}
         else{await faceAsk();setLcfg(null);lmsg.className='msg ok';lmsg.textContent='Bloqueo desactivado.'}
       }catch(err){chk.checked=!chk.checked;lmsg.className='msg err';lmsg.textContent=(err&&err.name==='NotAllowedError')?'Cancelado o no reconocido.':'No se pudo completar.'}
-    }}),'Pedir Face ID para abrir la app'),
-    h('div',{class:'hint'},'Si tu teléfono no reconoce la cara, pide el código del móvil. Es un candado para que nadie curiosee: los datos siguen guardados en este teléfono.'),
-    lmsg,
-    h('hr'),
-    h('h3',null,'Devoluciones'),
-    h('div',{class:'hint'},'Dinero que devuelves a un alumno. Se descuenta solo del cobrado del mes.'),
-    h('button',{class:'btn ghost block',onclick:()=>{closeSheet();openRefunds()}},'Ver y registrar devoluciones'+((db.refunds||[]).length?' ('+db.refunds.length+')':'')),
-    h('hr'),
-    h('h3',null,'Morosos'),
-    h('div',{class:'hint'},'Quién debe cuotas de meses anteriores o bonos sin pagar.'),
-    h('button',{class:'btn ghost block',onclick:()=>{closeSheet();openMorosos()}},'Ver morosos'+(debtCount()?' ('+debtCount()+')':'')),
-    h('hr'),
-    h('h3',null,'Cuota del mes para todos'),
+    }});
+  const waIn=h('input',{type:'checkbox',id:'waAuto',checked:autoOn(),onchange:e=>{try{localStorage.setItem('wa-auto',e.target.checked?'1':'0')}catch(_){}}});
+  const horasGo=()=>{closeSheet();setView('horas');const f=$('#horasFrame');const go=()=>{try{f.contentWindow.openMenu()}catch(e){}};let ready=false;try{ready=f.contentDocument&&f.contentDocument.readyState==='complete'&&!!f.contentWindow.openMenu}catch(e){}if(ready)go();else f.addEventListener('load',go,{once:true})};
+  const nRef=(db.refunds||[]).length,nMor=debtCount();
+  const acct=(()=>{if(!cloudOn())return null;
+    if(!cloudIn())return h('div',{class:'acard'},h('div',{class:'ahd'},h('span',{class:'sic big',style:'background:#2563EB'},sic('cloud')),h('div',null,h('b',null,'Crea tu cuenta'),h('small',null,'Guarda tus datos en la nube y úsalos en todos tus dispositivos. Cada cuenta ve solo lo suyo.'))),h('div',{class:'acts2'},h('button',{class:'btn',onclick:()=>openCloudAuth('up')},'Crear cuenta'),h('button',{class:'btn ghost',onclick:()=>openCloudAuth('in')},'Entrar')));
+    const c=ccfg();return grp(srow({ic:'user',col:'#2563EB',t:c.email||'Mi cuenta',s:c.err?'No se pudo sincronizar':(c.dirty?'Cambios pendientes · ':'')+cloudAgo(),go:()=>{openSheet(shd('Cuenta y nube',home,'Ajustes'),h('div',{class:'sc'},...cloudSection().slice(2)))}}))})();
+  const bb=brand();
+  openSheet(
+    shd('Ajustes',null),
+    acct,
+    gt('Mi academia'),
+    grp(srow({ic:'brush',col:bb.color,t:'Personalizar la app',s:bb.name+' · '+bb.sports.map(x=>x.n).join(', '),go:()=>sPersonal(home)})),
+    gt('Cobros'),
+    grp(
+      srow({ic:'refund',col:'#0EA5E9',t:'Devoluciones',s:'Dinero que devuelves a un alumno',v:nRef||'',go:()=>{closeSheet();openRefunds()}}),
+      srow({ic:'alert',col:'#EF4444',t:'Morosos',s:'Cuotas y bonos sin pagar',v:nMor||'',go:()=>{closeSheet();openMorosos()}}),
+      srow({ic:'tag',col:'#F59E0B',t:'Cuota del mes para todos',s:'La misma cuota a todos los alumnos del mes',go:()=>openSheet(shd('Cuota del mes',home,'Ajustes'),
     h('div',{class:'hint'},'Pon la misma cuota a todos los alumnos que están en '+label(month)+'.'),
     field('bFee','Cuota (€)',{type:'text',inputmode:'decimal',placeholder:'Ej. 50'}),
     h('label',{class:'chk'},fwd,'Aplicar también a los meses siguientes'),
     h('button',{class:'btn ghost block',onclick:()=>{
       const f=num($('#bFee').value);
       if(f===null){mmsg.className='msg err';mmsg.textContent='Escribe una cuota válida.';return}
-      const st=monthStudents(month);
+      const st=db.students.filter(s=>inMonth(s.id,month));
       if(!st.length){mmsg.className='msg err';mmsg.textContent='No hay alumnos este mes.';return}
       st.forEach(s=>setFee(s.id,month,f,fwd.checked));save();render();
       mmsg.className='msg ok';mmsg.textContent='Cuota de '+eur.format(f)+' aplicada a '+st.length+' alumnos.';
     }},'Aplicar a todos'),
     mmsg,
-    h('hr'),
-    h('h3',null,'Horas de entrenadores'),
-    h('div',{class:'hint'},'Entrenadores, tarifas y reglas de la pestaña Horas.'),
-    h('button',{class:'btn ghost block',onclick:()=>{closeSheet();setView('horas');const f=$('#horasFrame');const go=()=>{try{f.contentWindow.openMenu()}catch(e){}};let ready=false;try{ready=f.contentDocument&&f.contentDocument.readyState==='complete'&&!!f.contentWindow.openMenu}catch(e){}if(ready)go();else f.addEventListener('load',go,{once:true})}},'Entrenadores y tarifas'),
-    h('hr'),h('h3',null,'Mi academia'),h('div',{class:'hint'},'Nombre, deportes, logo, icono y recibos. Ahora: '+brand().name+'.'),h('button',{class:'btn ghost block',onclick:()=>{closeSheet();openBrandSetup(false)}},'Personalizar mi academia'),
-    ...cloudSection(),
-    h('hr'),
-    h('h3',null,'Copia de seguridad'),
+      )}),
+      srow({ic:'chat',col:'#22C55E',t:'Recibo por WhatsApp al cobrar',s:'Al marcar «pagado» se abre el chat con el recibo',tog:waIn})),
+    gt('Equipo'),
+    grp(srow({ic:'clock',col:'#14B8A6',t:'Horas de entrenadores',s:'Entrenadores, tarifas y reglas',go:horasGo})),
+    gt('Seguridad y datos'),
+    grp(
+      srow({ic:'lock',col:'#64748B',t:'Bloqueo con Face ID',s:'Si no reconoce la cara, pide el código del móvil',tog:lkIn}),
+      srow({ic:'save',col:'#6366F1',t:'Copia de seguridad',s:due?'⚠ Toca hacer una copia':last,go:()=>openSheet(shd('Copia de seguridad',home,'Ajustes'),h('div',{class:'sc'},
     due?h('div',{class:'warn'},db.lastBackup?'Hace más de un mes de tu última copia. Haz una nueva.':'Haz tu primera copia para no perder los datos.'):null,
     h('div',{class:'hint'},'La copia incluye cobros, alumnos, bonos y las horas de entrenadores. Tus datos se guardan solo en este navegador de este teléfono: si borras los datos de Safari o cambias de móvil, se pierden.'),
     h('div',{class:'hint'},last),
@@ -1529,8 +1705,10 @@ function openMenu(){
       h('button',{class:'btn ghost block',onclick:()=>{paste.hidden=!paste.hidden;pasteGo.hidden=paste.hidden;if(!paste.hidden)paste.focus()}},'Pegando el texto de la copia'),
       paste,pasteGo,file,
       h('div',{id:'restoreBox',class:'acts'}),
-      rmsg),
-    h('hr'),h('div',{class:'hint',style:'text-align:center'},'IG Tennis · versión 32')
+      rmsg)
+      ))})),
+    lmsg,
+    h('div',{class:'sgf',style:'text-align:center;margin-top:18px'},'IG Tennis · versión 34')
   );
 }
 
@@ -1554,7 +1732,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 $('#scrim').addEventListener('click',e=>{if(e.target.id==='scrim')closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#scrim').hidden)closeSheet()});
 
-load();render();brandBoot();cloudBoot();if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__rl){window.__rl=1;location.reload()}})}
+load();render();if(!cloudLanding())brandBoot();cloudBoot();if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__rl){window.__rl=1;location.reload()}})}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 })();
 </script>
